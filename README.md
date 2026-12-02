@@ -2,15 +2,16 @@
 
 Reproducible experiments for evaluating a pure x86-64 assembly LLM inference engine against reference implementations, with separate CPU and GPU runtime tracks.
 
-## Current scope
+## Current project status
 
-- **CPU track:** Build and smoke-test the upstream NASM inference engine for Qwen3-0.6B on a Kaggle CPU runtime.
-- **llama.cpp CPU baseline:** A dedicated notebook now builds llama.cpp with CUDA disabled, converts the same Qwen3-0.6B source checkpoint to GGUF Q8_0, and runs repeated `llama-bench` tests at 1, 2 and 4 threads. Execution and result review are pending.
-- **GPU track:** Inventory the Kaggle GPU runtime and document compatibility constraints before implementing the llama.cpp CUDA comparison.
-- **Accuracy track:** Compare the exported Q8_0 model, the Python reference, and the assembly executable.
-- **Future work:** Complete controlled cross-engine analysis, a separate llama.cpp GPU benchmark, and investigate the bare-metal OS phase.
+- **Phase 1 assembly reproduction:** Completed build, math/SIMD tests, Qwen3-0.6B Q8_0 export and successful inference smoke tests on Kaggle CPU.
+- **Numerical parity:** Diagnostic completed, but strict numerical parity is not established; greedy token sequences differed.
+- **llama.cpp CPU baseline:** Completed CPU-only build and repeated `llama-bench` measurements at 1, 2 and 4 threads. Raw results are committed in [results/llama_cpp_cpu_baseline.json](results/llama_cpp_cpu_baseline.json).
+- **GPU track:** Kaggle GPU runtime inventory completed; llama.cpp CUDA benchmarking has not been run.
+- **Bare-metal OS:** Phase 2 build, boot and inference have not yet been attempted.
+- **Next priority:** Controlled assembly-vs-llama.cpp CPU comparison, including matched prompt/generation settings and peak memory/CPU measurements.
 
-> This repository records experiments actually completed. Planned or not-yet-executed work is labelled as pending; no unmeasured speedup or GPU result is claimed.
+> The [project progress tracker](docs/PROJECT_PROGRESS.md) is the source of truth for completed, partial, pending and optional work. Smoke-test results are not presented as controlled comparative benchmarks.
 
 ## Repository layout
 
@@ -21,8 +22,11 @@ asm-llm-benchmark/
 │   ├── 02_gpu_runtime_inventory.ipynb
 │   └── 03_cpu_llamacpp_baseline.ipynb
 ├── docs/
+│   ├── PROJECT_PROGRESS.md
 │   ├── PROJECT_REPORT.md
 │   └── PROJECT_SUMMARY.md
+├── results/
+│   └── llama_cpp_cpu_baseline.json
 ├── scripts/
 │   └── inspect_environment.py
 ├── LEARNINGS.md
@@ -60,7 +64,7 @@ The upstream sources remain the authoritative implementations. This repository c
 - Both exports use the Q8_0 family, but do not assume the quantization/export implementations are numerically identical.
 - The bare-metal OS phase has not been measured.
 
-See [the detailed report](docs/PROJECT_REPORT.md), [the short summary](docs/PROJECT_SUMMARY.md), and [key learnings](LEARNINGS.md).
+See the [project progress tracker](docs/PROJECT_PROGRESS.md) for the complete done/to-do checklist, [detailed report](docs/PROJECT_REPORT.md), [short summary](docs/PROJECT_SUMMARY.md), and [key learnings](LEARNINGS.md).
 
 ## Requirements
 

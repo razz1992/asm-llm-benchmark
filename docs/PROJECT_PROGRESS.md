@@ -1,0 +1,195 @@
+# Project Progress Tracker
+
+**Last updated:** 2026-12-02  
+**Repository:** https://github.com/razz1992/asm-llm-benchmark  
+**Upstream project:** https://github.com/alesha-pro/llm.asm  
+**Tracked upstream revision for the Phase 1 reproduction:** `31ec3af03ce17c317948835e24adcf0b3db738e`
+
+This file is the current source of truth for project status. It separates completed experiments from diagnostics, pending work and optional extensions. A completed baseline does not mean that a controlled cross-engine comparison is complete.
+
+## 1. Original objective
+
+Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, including its bare-metal OS path, and compare it with a conventional inference runtime such as llama.cpp. Evaluate:
+
+- Inference performance: prompt prefill and token decode throughput.
+- Memory consumption: executable/model footprint and peak runtime memory.
+- Resource efficiency: CPU use, thread scaling and, where measurable, memory bandwidth and energy.
+- Correctness/reproducibility: model compatibility, output behavior and repeatable measurements.
+
+**Important distinction:** Phase 1 is a Linux-hosted x86-64 assembly inference executable. It is not the bare-metal OS. A successful Phase 1 run does not establish that the OS boots or runs inference without Linux/Windows.
+
+## 2. Overall status
+
+| Workstream | Status | Current assessment |
+|---|---|---|
+| Phase 1 assembly reproduction | **Completed** | Build, math tests, model export and inference smoke tests succeeded |
+| Numerical parity validation | **Partially complete** | Diagnostic ran; strict parity was not established |
+| llama.cpp CPU baseline | **Completed** | CPU-only benchmark at 1, 2 and 4 threads; raw JSON committed |
+| Controlled assembly vs llama.cpp comparison | **Pending** | Existing assembly numbers are smoke tests, not matched benchmark runs |
+| Memory/resource comparison | **Pending** | No matched peak-RAM/CPU/resource dataset yet |
+| Phase 2 bare-metal OS reproduction | **Not started** | No Phase 2 build, boot or bare-metal inference result yet |
+| Bare-metal vs conventional runtime comparison | **Pending** | Depends on successful Phase 2 boot and inference |
+| llama.cpp CUDA/GPU experiment | **Optional / pending** | GPU runtime inventory only; no CUDA benchmark |
+| Final consolidated report | **In progress** | Baseline data exists; report and conclusions need updating after controlled experiments |
+
+## 3. Completed work
+
+### 3.1 Project setup and source control
+
+- [x] Created public GitHub repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-llm-benchmark).
+- [x] Created an organized local project with notebooks, documentation, scripts and learning notes.
+- [x] Cloned and pinned the upstream `llm.asm` revision `31ec3af03ce17c317948835e24adcf0b3db738e` for the Phase 1 reproduction.
+- [x] Added a project README, requirements file and `.gitignore`.
+- [x] Added a separate [LEARNINGS.md](../LEARNINGS.md) with foundational LLM, inference and bare-metal terminology.
+- [x] Added CPU, GPU-inventory and llama.cpp CPU notebooks.
+- [x] Pushed project changes to the public `main` branch.
+
+### 3.2 Kaggle CPU runtime and Phase 1 assembly engine
+
+- [x] Inspected the CPU-only Kaggle runtime: Linux x86-64, Intel Xeon at 2.20 GHz, 4 logical CPUs, 2 physical cores, 31.35 GB RAM and 55 MB L3 cache (as observed in that session).
+- [x] Confirmed AVX2, FMA and F16C support for the optimized assembly build.
+- [x] Installed NASM 2.16.01.
+- [x] Built the targeted Phase 1 inference and math-test targets using `FAST_Q8=1`.
+- [x] Produced a statically linked, stripped x86-64 ELF assembly executable of approximately 18 KB.
+- [x] Ran the included math/SIMD unit tests; all reported tests passed.
+- [x] Downloaded the Qwen3-0.6B BF16 checkpoint and tokenizer assets.
+- [x] Exported Qwen3-0.6B to `.asmbin v2`, Q8_0 weights with FP16 scales: 643,469,504 bytes (613.66 MiB).
+- [x] Ran two successful two-thread inference smoke tests and obtained coherent text.
+- [x] Recorded smoke-test throughput: prefill 44.30/44.23 tok/s and decode 33.18/32.58 tok/s.
+
+**Interpretation:** these assembly figures are preliminary smoke-test observations. They are not yet suitable for a direct speed claim against llama.cpp.
+
+### 3.3 Numerical/reference diagnostic
+
+- [x] Ran the upstream Python/reference diagnostic after adding the required `tokenizer_config.json`.
+- [x] Confirmed tokenizer prompt IDs matched.
+- [x] Captured logit differences, cosine similarity, top-token agreement and greedy-sequence agreement.
+- [x] Documented that the diagnostic exits successfully even when token sequences differ.
+
+**Current result:** strict numerical parity is **not established**. Assembly vs Python Q8_0 cosine similarity was 0.999692139, while positional generated-token matches were 21/52 and full greedy sequences differed. High cosine similarity alone is not proof of identical generation.
+
+### 3.4 Kaggle GPU runtime inventory
+
+- [x] Inspected a separate GPU-enabled Kaggle runtime.
+- [x] Detected 2 Tesla T4 GPUs, 15,360 MiB each as reported by PyTorch, NVIDIA driver 580.178.04 and CUDA 13.0.
+- [x] Recorded CPU model/ISA differences from the CPU-only session, including F16C not exposed in the GPU-enabled runtime.
+- [x] Kept GPU runtime observations separate from CPU benchmark data.
+
+**Interpretation:** this is environment inventory only. No llama.cpp CUDA throughput or GPU memory benchmark has been completed.
+
+### 3.5 llama.cpp CPU baseline
+
+- [x] Added `notebooks/03_cpu_llamacpp_baseline.ipynb`.
+- [x] Cloned and recorded llama.cpp commit `800ae7e238eb42785f97e0d83e76b728d7d4e399`.
+- [x] Built llama.cpp Release with native CPU support and CUDA disabled.
+- [x] Converted the Qwen3-0.6B BF16 checkpoint to GGUF Q8_0.
+- [x] Ran `llama-bench` with 1, 2 and 4 threads.
+- [x] Per thread configuration, performed one warm-up and five measured repetitions for prefill and decode.
+- [x] Captured CPU model, affinity, CPU quota and ISA details in the result metadata.
+- [x] Saved raw benchmark output as [llama_cpp_cpu_baseline.json](../results/llama_cpp_cpu_baseline.json).
+- [x] Committed and pushed the raw JSON in commit `56406270b112a4557c686a9ad61eac24047587bc`.
+
+#### llama.cpp CPU baseline results
+
+Median throughput, tokens/second, across five measured samples:
+
+| Threads | Prefill | Decode |
+|---:|---:|---:|
+| 1 | 45.68 | 9.11 |
+| 2 | 79.52 | 16.04 |
+| 4 | 94.17 | 20.62 |
+
+- [x] Confirmed CPU-only execution: CUDA disabled, backend reported CPU and no GPU information in benchmark records.
+- [x] Confirmed 4-CPU cgroup quota and affinity to CPUs 0-3 for the recorded baseline.
+- [x] Recorded the llama.cpp and model metadata in the JSON.
+
+**Interpretation:** this completes the llama.cpp CPU baseline, not the assembly-vs-llama.cpp comparison.
+
+## 4. Work remaining — required to meet the original objective
+
+### 4.1 Phase 1 controlled CPU comparison
+
+- [ ] Inspect assembly CLI and llama.cpp CLI controls for fixed generation length, EOS handling and greedy decoding.
+- [ ] Define one benchmark prompt and verify its tokenization; document any tokenizer/model-export differences.
+- [ ] Run assembly inference at 1, 2 and 4 threads with fixed prompt and generation conditions.
+- [ ] Run a matched llama.cpp CLI benchmark with the same prompt, token limit, stopping policy and thread counts. Retain the existing `llama-bench` results as the standardized runtime baseline.
+- [ ] Use at least one warm-up and five measured repetitions for each engine/configuration.
+- [ ] Record per-run raw measurements, not only aggregate averages.
+- [ ] Report prefill and decode separately, including median, spread and sample count.
+- [ ] Explicitly caveat prefill comparisons because llama.cpp batched prompt processing and assembly token-by-token prefill are different workloads.
+- [ ] Treat decode as more directly comparable, while documenting any remaining differences in quantization, tokenization, sampling and stopping behavior.
+- [ ] Do not claim a winner until matched measurements are complete.
+
+### 4.2 Memory and resource-efficiency measurements
+
+- [ ] Record executable size for each engine and OS/kernel artifact separately.
+- [ ] Record model artifact size and format separately (`.asmbin` vs GGUF).
+- [ ] Measure peak resident memory (RSS) for host processes during inference.
+- [ ] Record total/available system memory before and during each run.
+- [ ] Capture CPU utilization and CPU time per run.
+- [ ] Record thread count, affinity and cgroup quota for every benchmark.
+- [ ] Where feasible, measure memory bandwidth and energy/power; if unavailable, explicitly mark them unavailable rather than estimating.
+- [ ] Compare throughput per CPU thread and throughput relative to peak memory footprint, with definitions stated.
+
+### 4.3 Phase 2 bare-metal OS reproduction
+
+- [ ] Inspect the pinned upstream Phase 2 source, build instructions, boot protocol and model/runtime requirements.
+- [ ] Determine whether Kaggle supports the required QEMU/KVM or other virtualization mode; record capability checks and restrictions.
+- [ ] Build the bare-metal OS using the documented targeted build.
+- [ ] Run the upstream OS validation/check target.
+- [ ] Boot the OS in the supported emulator/hardware environment and capture serial/console output.
+- [ ] Confirm the OS reaches its expected runtime state without relying on a Linux/Windows guest OS.
+- [ ] Load the model and execute an inference prompt if supported by the pinned revision.
+- [ ] Record kernel/OS image size, boot-to-ready time, model load time, RAM allocation, peak host/emulator memory and inference throughput.
+- [ ] If Kaggle virtualization is blocked, document the exact limitation and identify a reproducible alternative environment; do not mark bare-metal reproduction complete.
+
+### 4.4 Phase 2 vs Phase 1 vs llama.cpp
+
+- [ ] Run comparable workloads where the implementations permit it.
+- [ ] Document differences in model format, kernels, tokenization, execution mode and virtualization overhead.
+- [ ] Compare executable/kernel size, model size, peak memory, prefill/decode throughput and CPU utilization.
+- [ ] Separate bare-metal guest memory from host emulator process memory.
+- [ ] Publish conclusions only for metrics actually measured.
+
+### 4.5 Accuracy and correctness follow-up
+
+- [ ] Inspect full top-10 token IDs/ranks and per-token logit differences.
+- [ ] Define explicit numerical acceptance criteria before making kernel changes.
+- [ ] Investigate assembly-vs-Python Q8_0 differences and identify whether they arise from quantization, implementation arithmetic or other causes.
+- [ ] Repeat correctness checks after any code or build configuration changes.
+
+## 5. Optional extension — GPU acceleration
+
+This is a separate experiment and must not be mixed with the CPU/bare-metal comparison.
+
+- [ ] Build llama.cpp with CUDA enabled in the Kaggle GPU runtime.
+- [ ] Verify model placement and GPU layer offload.
+- [ ] Benchmark prefill/decode at documented GPU layer settings.
+- [ ] Capture GPU utilization and peak GPU memory.
+- [ ] Record host CPU/RAM use alongside GPU metrics.
+- [ ] Compare GPU results only against appropriately labelled CPU baselines; do not describe the different Kaggle CPU models as a controlled CPU on/off test.
+
+## 6. Reporting and release tasks
+
+- [x] Public repository and reproducible notebook structure created.
+- [x] Raw llama.cpp CPU baseline JSON committed.
+- [ ] Update the detailed report with the llama.cpp CPU baseline and corrected status.
+- [ ] Update the project summary after controlled CPU comparison.
+- [ ] Keep this progress tracker current after each completed experiment.
+- [ ] Add raw result files and environment metadata for subsequent benchmark runs.
+- [ ] Add final charts/tables with methodology caveats and limitations.
+- [ ] State clearly which claims were reproduced, which were not, and how the results differ from upstream claims.
+
+## 7. Benchmark interpretation rules
+
+1. Do not compare assembly smoke-test throughput directly with llama.cpp benchmark throughput.
+2. Do not combine CPU-only and GPU-enabled Kaggle sessions into one controlled CPU dataset; their CPU models and ISA exposure differ.
+3. Do not treat a successful parity-script exit code as proof of numerical parity.
+4. Do not equate a small kernel/OS executable with the memory footprint of the complete LLM system.
+5. Keep model storage, executable size, runtime RSS, guest RAM and emulator/host RAM as distinct measurements.
+6. Preserve raw results and exact source revisions for reproducibility.
+7. Label upstream-reported numbers separately from measurements produced by this project.
+
+## 8. Recommended next action
+
+**Next task: complete the controlled Phase 1 assembly-vs-llama.cpp CPU comparison.** First inspect both CLIs for fixed-token generation and EOS controls; then run matched workloads at 1, 2 and 4 threads and capture peak RSS/CPU utilization. Once this is complete, move to the Phase 2 bare-metal OS build and boot investigation.

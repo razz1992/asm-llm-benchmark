@@ -1,10 +1,12 @@
 # Project Report: Pure Assembly LLM Inference Benchmark
 
+> **Status update (2026-12-02):** The Phase 1 assembly build-and-smoke-inference reproduction is complete, and the llama.cpp CPU baseline has since been completed and committed at [results/llama_cpp_cpu_baseline.json](../results/llama_cpp_cpu_baseline.json). A controlled assembly-vs-llama.cpp comparison is still pending. The Phase 2 bare-metal OS has not yet been built or booted. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the current authoritative done/to-do checklist.
+
 ## 1. Executive overview
 
-This project reproduces the Phase 1 Linux inference engine from [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) using Kaggle as the execution environment. The target model is Qwen3-0.6B. The current work covers runtime inspection, assembly compilation, included kernel tests, model export, inference smoke tests, and reference diagnostics.
+This project reproduces the Phase 1 Linux inference engine from [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) using Kaggle as the execution environment. The target model is Qwen3-0.6B. The work includes runtime inspection, assembly compilation, included kernel tests, model export, inference smoke tests and reference diagnostics.
 
-The Phase 1 assembly executable was built and run successfully. The included math/SIMD unit tests passed. However, strict numerical parity has not been demonstrated, and no controlled comparison with llama.cpp has been completed. The GPU runtime has been inspected but not benchmarked.
+The Phase 1 assembly executable was built and run successfully, and the included math/SIMD unit tests passed. Strict numerical parity has not been demonstrated. A separate llama.cpp CPU-only build and repeated baseline benchmark at 1, 2 and 4 threads is now complete. However, the assembly measurements remain smoke-test data, so a controlled cross-engine comparison and memory/resource-efficiency comparison have not been completed. The GPU runtime has been inventoried but not benchmarked, and the Phase 2 bare-metal OS has not been built or booted.
 
 This report deliberately separates observed results from assumptions and future work.
 
@@ -19,13 +21,19 @@ This report deliberately separates observed results from assumptions and future 
 - Run the upstream Python/PyTorch/assembly reference diagnostic.
 - Record environment differences between Kaggle CPU and GPU sessions.
 
-### Planned but not yet completed
+### Completed since the initial report snapshot
 
-- Controlled assembly-versus-llama.cpp CPU benchmarking.
+- llama.cpp CPU-only build and Qwen3-0.6B GGUF Q8_0 conversion.
+- Repeated `llama-bench` CPU baseline at 1, 2 and 4 threads, with one warm-up and five measured repetitions per workload/configuration.
+- Raw results committed to [results/llama_cpp_cpu_baseline.json](../results/llama_cpp_cpu_baseline.json).
+
+### Still planned / not yet completed
+
+- Controlled assembly-versus-llama.cpp CPU benchmarking with matched prompt/generation conditions.
+- Peak RSS, CPU utilization/CPU time and other resource-efficiency comparisons.
 - llama.cpp GPU/CUDA benchmarking.
-- Memory-bandwidth, peak-RAM, and energy comparisons.
-- Bare-metal OS / Phase 2 execution and benchmarking.
-- Root-cause analysis of all numerical differences.
+- Bare-metal OS / Phase 2 build, boot, inference and benchmarking.
+- Root-cause analysis and acceptance criteria for numerical differences.
 
 ## 3. Assumptions and experimental design
 
@@ -265,13 +273,37 @@ The current script calculates and prints these diagnostics but does not define n
 
 The next accuracy step is to inspect full top-k rankings and per-token logits, define explicit tolerances, and isolate differences before modifying kernels.
 
-## 6. GPU track status
+## 6. llama.cpp CPU baseline (completed 2026-12-02)
+
+The separate CPU-only Kaggle benchmark notebook built llama.cpp at commit `800ae7e238eb42785f97e0d83e76b728d7d4e399`, converted the Qwen3-0.6B BF16 checkpoint to GGUF Q8_0 and ran `llama-bench` at 1, 2 and 4 threads. Each thread configuration used one warm-up and five measured repetitions for prefill and decode. The benchmark records report CPU backend execution, with CUDA disabled.
+
+Raw result and run metadata: [results/llama_cpp_cpu_baseline.json](../results/llama_cpp_cpu_baseline.json).
+
+### Median throughput
+
+| Threads | Prefill (tok/s) | Decode (tok/s) |
+|---:|---:|---:|
+| 1 | 45.68 | 9.11 |
+| 2 | 79.52 | 16.04 |
+| 4 | 94.17 | 20.62 |
+
+The 4-thread configuration produced the highest measured throughput in this baseline. These results characterize llama.cpp CPU performance under the recorded Kaggle runtime; they do not establish a winner against the assembly engine.
+
+### Comparison limitations
+
+- The existing assembly measurements are two-thread smoke tests, not matched benchmark runs.
+- The assembly smoke prompt used 25 input tokens and generated 53 tokens; the llama.cpp baseline used a 128-token prompt and 128-token generation workload.
+- llama.cpp `llama-bench` uses batched prompt processing, while Phase 1 assembly uses token-by-token prefill. Prefill results are therefore not a direct like-for-like comparison.
+- Q8_0 is the same quantization family, but the assembly `.asmbin` and llama.cpp GGUF conversion paths are not guaranteed bit-identical.
+- A matched prompt/greedy decode test and matched resource measurements are still required.
+
+## 7. GPU track status
 
 The GPU-enabled Kaggle runtime exposed two Tesla T4 GPUs and CUDA 13.0. The CPU in that runtime did not expose F16C. The optimized assembly build used on the CPU-only runtime was therefore not assumed compatible with the GPU-enabled runtime.
 
 The GPU notebook currently performs environment inventory only. A llama.cpp CUDA build, model load, and GPU throughput measurement have not yet been run. No GPU performance conclusion is available.
 
-## 7. Conclusions
+## 8. Conclusions
 
 ### Confirmed
 
@@ -281,6 +313,7 @@ The GPU notebook currently performs environment inventory only. A llama.cpp CUDA
 4. The assembly executable loads the model and generates coherent text.
 5. The tokenizer prompt IDs match the Hugging Face tokenizer after adding the missing tokenizer configuration.
 6. The reference diagnostic reports high cosine similarity, but also non-identical logits and greedy token sequences.
+7. The llama.cpp CPU-only baseline completed at 1, 2 and 4 threads, with one warm-up and five measured repetitions; raw data is committed in the results directory.
 
 ### Not established
 
@@ -291,18 +324,21 @@ The GPU notebook currently performs environment inventory only. A llama.cpp CUDA
 
 The current defensible conclusion is that the Phase 1 assembly build and smoke-inference workflow has been reproduced, while numerical parity and comparative performance remain open validation tasks.
 
-## 8. Next steps
+## 9. Next steps
 
-1. Improve parity diagnostics to print full top-10 IDs/logits and rank positions.
-2. Define acceptance thresholds for max/mean absolute error, cosine similarity, top-k agreement, and greedy prefix.
-3. Investigate assembly-versus-Python Q8_0 differences before optimizing kernels.
-4. Build llama.cpp in the same CPU-only Kaggle session.
-5. Use matched prompts, quantization, token counts, and thread counts; warm up and run at least three measured repetitions.
-6. Report prefill and decode separately, with methodology caveats.
-7. Build a separate llama.cpp CUDA path on the GPU runtime.
-8. Investigate the feasibility and limitations of the Phase 2 bare-metal OS on the available virtualization platform.
+1. Inspect assembly and llama.cpp CLI controls for fixed generation length, EOS handling and greedy decoding.
+2. Run matched assembly and llama.cpp prompt/generation workloads at 1, 2 and 4 threads, with warm-up and five measured repetitions.
+3. Capture peak RSS, system memory, CPU utilization and CPU time for each engine/configuration.
+4. Report prefill and decode separately; preserve the batched-prefill vs token-by-token-prefill methodology caveat.
+5. Inspect full top-10 token IDs/logits and rank positions; define numerical acceptance criteria and investigate the parity differences.
+6. Inspect, build and validate the Phase 2 bare-metal OS; verify virtualization feasibility, boot it, and attempt model inference.
+7. Measure Phase 2 boot time, guest/host memory, model load and inference performance if boot/inference are supported.
+8. Optionally build llama.cpp with CUDA in the separate GPU runtime and capture GPU throughput/utilization/memory.
+9. Update final conclusions only after the controlled comparisons are complete.
 
-## 9. Reproducibility and artifact policy
+For the full work breakdown and status, see [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
+
+## 10. Reproducibility and artifact policy
 
 - The notebooks pin the upstream repository commit used for this reproduction.
 - Model weights and generated binaries are downloaded/generated at runtime and excluded from Git.
