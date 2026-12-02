@@ -42,6 +42,8 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 - [x] Added a project README, requirements file and `.gitignore`.
 - [x] Added a separate [LEARNINGS.md](../LEARNINGS.md) with foundational LLM, inference and bare-metal terminology.
 - [x] Added CPU, GPU-inventory and llama.cpp CPU notebooks.
+- [x] Added `notebooks/04_controlled_cpu_cli_audit.ipynb` to inspect the exact pinned assembly and llama.cpp CLI controls.
+- [x] Validated the new notebook's JSON structure and Python code-cell syntax.
 - [x] Pushed project changes to the public `main` branch.
 
 ### 3.2 Kaggle CPU runtime and Phase 1 assembly engine
@@ -109,7 +111,9 @@ Median throughput, tokens/second, across five measured samples:
 
 ### 4.1 Phase 1 controlled CPU comparison
 
-- [ ] Inspect assembly CLI and llama.cpp CLI controls for fixed generation length, EOS handling and greedy decoding.
+- [x] Create and syntax-validate the CLI capability-audit notebook.
+- [ ] Execute the CLI audit on the same Kaggle CPU workspace; capture actual assembly and llama.cpp help output.
+- [ ] Confirm fixed-token/EOS behavior and greedy-decoding controls from the pinned binaries.
 - [ ] Define one benchmark prompt and verify its tokenization; document any tokenizer/model-export differences.
 - [ ] Run assembly inference at 1, 2 and 4 threads with fixed prompt and generation conditions.
 - [ ] Run a matched llama.cpp CLI benchmark with the same prompt, token limit, stopping policy and thread counts. Retain the existing `llama-bench` results as the standardized runtime baseline.
@@ -192,4 +196,4 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 ## 8. Recommended next action
 
-**Next task: complete the controlled Phase 1 assembly-vs-llama.cpp CPU comparison.** First inspect both CLIs for fixed-token generation and EOS controls; then run matched workloads at 1, 2 and 4 threads and capture peak RSS/CPU utilization. Once this is complete, move to the Phase 2 bare-metal OS build and boot investigation.
+**Current next action: run `notebooks/04_controlled_cpu_cli_audit.ipynb` on the same Kaggle CPU workspace used for notebooks 01 and 03.** Review its `results/controlled_cpu_cli_audit.json` output before implementing the matched 1/2/4-thread benchmark. Do not assume fixed-token generation or EOS suppression until the pinned binary help confirms the options.
