@@ -1,0 +1,102 @@
+{
+  "timestamp_utc": "2026-12-02T09:58:48.495121+00:00",
+  "runtime": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "logical_cpus": 4,
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cpu_quota": "/sys/fs/cgroup/cpu.max: 400000 100000",
+    "isa": {
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "avx512f": false
+    },
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39"
+  },
+  "llama_cpp_commit": "800ae7e238eb42785f97e0d83e76b728d7d4e399",
+  "model": "Qwen/Qwen3-0.6B",
+  "model_format": "GGUF Q8_0",
+  "model_file": "/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf",
+  "model_bytes": 804753248,
+  "benchmark": {
+    "prompt_tokens": 128,
+    "generation_tokens": 128,
+    "threads": [
+      1,
+      2,
+      4
+    ],
+    "warmup_repetitions": 1,
+    "measured_repetitions": 5,
+    "runs": [
+      {
+        "threads": 1,
+        "warmup_stdout": "[\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 1,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 128,\n    \"n_gen\": 0,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:35:21Z\",\n    \"avg_ns\": 2843859439,\n    \"stddev_ns\": 0,\n    \"avg_ts\": 45.009257,\n    \"stddev_ts\": 0.000000,\n    \"samples_ns\": [ 2843859439 ],\n    \"samples_ts\": [ 45.0093 ]\n  },\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 1,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 0,\n    \"n_gen\": 128,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:35:27Z\",\n    \"avg_ns\": 13995099205,\n    \"stddev_ns\": 0,\n    \"avg_ts\": 9.146059,\n    \"stddev_ts\": 0.000000,\n    \"samples_ns\": [ 13995099205 ],\n    \"samples_ts\": [ 9.14606 ]\n  }\n]\n",
+        "stdout": "[\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 1,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 128,\n    \"n_gen\": 0,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:35:42Z\",\n    \"avg_ns\": 2806007198,\n    \"stddev_ns\": 30150668,\n    \"avg_ts\": 45.620627,\n    \"stddev_ts\": 0.489586,\n    \"samples_ns\": [ 2832747362, 2802209425, 2775951797, 2841013403, 2778114003 ],\n    \"samples_ts\": [ 45.1858, 45.6782, 46.1103, 45.0543, 46.0744 ]\n  },\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 1,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 0,\n    \"n_gen\": 128,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:35:58Z\",\n    \"avg_ns\": 14048027374,\n    \"stddev_ns\": 87716371,\n    \"avg_ts\": 9.111884,\n    \"stddev_ts\": 0.056945,\n    \"samples_ns\": [ 13986700338, 14052621517, 13936099578, 14121323900, 14143391537 ],\n    \"samples_ts\": [ 9.15155, 9.10862, 9.18478, 9.06431, 9.05016 ]\n  }\n]\n",
+        "stderr": "",
+        "command": [
+          "/kaggle/working/llm-asm-benchmark/llama.cpp/build/bin/llama-bench",
+          "-m",
+          "/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf",
+          "-p",
+          "128",
+          "-n",
+          "128",
+          "-t",
+          "1",
+          "-o",
+          "json",
+          "-r",
+          "5"
+        ]
+      },
+      {
+        "threads": 2,
+        "warmup_stdout": "[\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 2,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 128,\n    \"n_gen\": 0,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:37:09Z\",\n    \"avg_ns\": 1554291944,\n    \"stddev_ns\": 0,\n    \"avg_ts\": 82.352611,\n    \"stddev_ts\": 0.000000,\n    \"samples_ns\": [ 1554291944 ],\n    \"samples_ts\": [ 82.3526 ]\n  },\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 2,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 0,\n    \"n_gen\": 128,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:37:12Z\",\n    \"avg_ns\": 7834275512,\n    \"stddev_ns\": 0,\n    \"avg_ts\": 16.338460,\n    \"stddev_ts\": 0.000000,\n    \"samples_ns\": [ 7834275512 ],\n    \"samples_ts\": [ 16.3385 ]\n  }\n]\n",
+        "stdout": "[\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 2,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 128,\n    \"n_gen\": 0,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:37:21Z\",\n    \"avg_ns\": 1598904416,\n    \"stddev_ns\": 34207730,\n    \"avg_ts\": 80.084077,\n    \"stddev_ts\": 1.709764,\n    \"samples_ns\": [ 1609564873, 1644853275, 1560965693, 1610088387, 1569049855 ],\n    \"samples_ts\": [ 79.5246, 77.8185, 82.0005, 79.4987, 81.578 ]\n  },\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 2,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 0,\n    \"n_gen\": 128,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:37:30Z\",\n    \"avg_ns\": 7974882139,\n    \"stddev_ns\": 43553760,\n    \"avg_ts\": 16.050778,\n    \"stddev_ts\": 0.087894,\n    \"samples_ns\": [ 8017214790, 7909857035, 8010194073, 7957599419, 7979545380 ],\n    \"samples_ts\": [ 15.9656, 16.1823, 15.9796, 16.0853, 16.041 ]\n  }\n]\n",
+        "stderr": "",
+        "command": [
+          "/kaggle/working/llm-asm-benchmark/llama.cpp/build/bin/llama-bench",
+          "-m",
+          "/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf",
+          "-p",
+          "128",
+          "-n",
+          "128",
+          "-t",
+          "2",
+          "-o",
+          "json",
+          "-r",
+          "5"
+        ]
+      },
+      {
+        "threads": 4,
+        "warmup_stdout": "[\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 4,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 128,\n    \"n_gen\": 0,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:38:11Z\",\n    \"avg_ns\": 1336832696,\n    \"stddev_ns\": 0,\n    \"avg_ts\": 95.748705,\n    \"stddev_ts\": 0.000000,\n    \"samples_ns\": [ 1336832696 ],\n    \"samples_ts\": [ 95.7487 ]\n  },\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 4,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 0,\n    \"n_gen\": 128,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:38:14Z\",\n    \"avg_ns\": 6433924992,\n    \"stddev_ns\": 0,\n    \"avg_ts\": 19.894543,\n    \"stddev_ts\": 0.000000,\n    \"samples_ns\": [ 6433924992 ],\n    \"samples_ts\": [ 19.8945 ]\n  }\n]\n",
+        "stdout": "[\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 4,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 128,\n    \"n_gen\": 0,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:38:21Z\",\n    \"avg_ns\": 1369184338,\n    \"stddev_ns\": 47568075,\n    \"avg_ts\": 93.573323,\n    \"stddev_ts\": 3.131034,\n    \"samples_ns\": [ 1362532645, 1359275658, 1451320307, 1333940567, 1338852513 ],\n    \"samples_ts\": [ 93.9427, 94.1678, 88.1956, 95.9563, 95.6043 ]\n  },\n  {\n    \"build_commit\": \"800ae7e\",\n    \"build_number\": 1,\n    \"cpu_info\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\",\n    \"gpu_info\": \"\",\n    \"backends\": \"CPU\",\n    \"model_filename\": \"/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\",\n    \"model_type\": \"qwen3 0.6B Q8_0\",\n    \"model_size\": 798801920,\n    \"model_n_params\": 751632384,\n    \"n_batch\": 2048,\n    \"n_ubatch\": 512,\n    \"n_threads\": 4,\n    \"cpu_mask\": \"0x0\",\n    \"cpu_strict\": false,\n    \"poll\": 50,\n    \"type_k\": \"f16\",\n    \"type_v\": \"f16\",\n    \"n_gpu_layers\": -1,\n    \"n_cpu_moe\": 0,\n    \"split_mode\": \"layer\",\n    \"main_gpu\": 0,\n    \"no_kv_offload\": false,\n    \"flash_attn\": -1,\n    \"devices\": \"auto\",\n    \"tensor_split\": \"0.00\",\n    \"tensor_buft_overrides\": \"none\",\n    \"load_mode\": \"auto\",\n    \"lazy_mode\": \"auto\",\n    \"embeddings\": false,\n    \"no_op_offload\": 0,\n    \"no_host\": false,\n    \"repack\": true,\n    \"fit_target\": 0,\n    \"fit_min_ctx\": 0,\n    \"n_prompt\": 0,\n    \"n_gen\": 128,\n    \"n_depth\": 0,\n    \"test_time\": \"2026-12-02T09:38:29Z\",\n    \"avg_ns\": 6193764082,\n    \"stddev_ns\": 66088629,\n    \"avg_ts\": 20.667852,\n    \"stddev_ts\": 0.223208,\n    \"samples_ns\": [ 6206659758, 6234686294, 6243588590, 6079586961, 6204298809 ],\n    \"samples_ts\": [ 20.623, 20.5303, 20.501, 21.0541, 20.6309 ]\n  }\n]\n",
+        "stderr": "",
+        "command": [
+          "/kaggle/working/llm-asm-benchmark/llama.cpp/build/bin/llama-bench",
+          "-m",
+          "/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf",
+          "-p",
+          "128",
+          "-n",
+          "128",
+          "-t",
+          "4",
+          "-o",
+          "json",
+          "-r",
+          "5"
+        ]
+      }
+    ]
+  }
+}
