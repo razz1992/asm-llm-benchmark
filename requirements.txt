@@ -1,0 +1,8 @@
+# Core export / notebook utilities
+numpy>=2.0
+huggingface_hub>=1.0
+safetensors>=0.6
+
+# Required only for the PyTorch reference/parity section.
+# Kaggle commonly provides torch; install a CUDA/CPU-appropriate build separately if needed.
+transformers>=4.50
