@@ -4,7 +4,7 @@
 
 Reproduce the assembly LLM inference project at [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm), including its Linux-hosted Phase 1 inference engine and Phase 2 bare-metal OS, then compare inference speed, memory consumption and resource efficiency with a conventional runtime such as llama.cpp.
 
-**Status as of 2026-12-06:** Kaggle Version 4 completed the assembly build, math/SIMD tests, model export, smoke inference and a new llama.cpp CPU baseline, then failed only at the CLI audit due to a one-character typo in the expected commit hash. The corrected check is in notebooks 04/05. The raw llama.cpp baseline was recovered to `results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json`. The Version 4 output could not be mounted into a new session through Kaggle MCP, so a fresh notebook 07 is running the CLI audit with the same pinned llama.cpp commit while skipping the repeated `llama-bench` baseline. Its execution is pending verification. The controlled comparison, resource-efficiency measurements and Phase 2 bare-metal reproduction remain outstanding.
+**Status as of 2026-12-06:** Kaggle Version 4 completed the assembly build, math/SIMD tests, model export, smoke inference and llama.cpp CPU baseline, then failed at a malformed commit-hash assertion. The typo was corrected. Notebook 07 completed the pinned CLI audit on AMD EPYC 7B12 and confirmed greedy decoding and natural EOS controls. The full audit is saved as `results/controlled_cpu_cli_audit_kaggle_20261206.json`. Notebook 08 has been submitted for the matched 1/2/4-thread comparison; execution is still in progress. Resource-efficiency measurements and Phase 2 bare-metal reproduction remain outstanding.
 
 See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full work breakdown and checklist.
 
@@ -60,6 +60,17 @@ This is a completed llama.cpp baseline, **not yet a controlled comparison** with
 
 This run uses a different llama.cpp commit from the earlier baseline. Keep the two raw datasets separate.
 
+### CLI capability audit
+
+- Assembly revision: `31ec3af03ce17c3179488357e24adcf0b3db738e`.
+- llama.cpp revision: `845648f8a0a74c018feeb2209df046b16cb7522a`.
+- Audit runtime: AMD EPYC 7B12, 4 logical CPUs, AVX2/FMA/F16C available.
+- Assembly CLI supports `--temp 0` (greedy), `--print-tokens`, and maximum-token/thread controls; it does not advertise EOS suppression.
+- `llama-cli` supports `--temp`, `--perf`, `--verbose-prompt`, `--no-warmup`, and `--ignore-eos`. The matched run does not use `--ignore-eos`, so EOS stopping remains enabled.
+- Full raw help output: [controlled_cpu_cli_audit_kaggle_20261206.json](../results/controlled_cpu_cli_audit_kaggle_20261206.json).
+
+The controlled benchmark notebook uses a prompt-alignment smoke test before 1/2/4-thread repeated measurements. Its results are not yet available.
+
 ### GPU inventory
 
 - Inspected a separate Kaggle GPU runtime.
@@ -99,5 +110,7 @@ Public repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-
 - [Integrated P1 CPU preparation and CLI audit notebook](../notebooks/05_p1_integrated_cpu_preparation.ipynb)
 - [P1 resume CLI audit notebook (artifact mount attempt)](../notebooks/06_p1_resume_cli_audit_from_kaggle_v4.ipynb)
 - [P1 fresh CPU CLI audit notebook](../notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb)
+- [P1 controlled CPU comparison notebook](../notebooks/08_p1_controlled_cpu_comparison.ipynb)
+- [CLI audit evidence](../results/controlled_cpu_cli_audit_kaggle_20261206.json)
 - [Original llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline.json)
 - [Recovered Version 4 llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json)

@@ -25,7 +25,7 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 | Phase 1 assembly reproduction | **Completed** | Build, math tests, model export and inference smoke tests succeeded |
 | Numerical parity validation | **Partially complete** | Diagnostic ran; strict parity was not established |
 | llama.cpp CPU baseline | **Completed** | CPU-only benchmark at 1, 2 and 4 threads; raw JSON committed |
-| Controlled assembly vs llama.cpp comparison | **Pending** | Kaggle Version 4 reached the CLI audit after completing prerequisites; it failed because of a malformed expected commit hash. A resume-only audit notebook is now submitted using Version 4 saved outputs; matched measurements are still pending |
+| Controlled assembly vs llama.cpp comparison | **In progress** | CLI audit completed; notebook 08 submitted for prompt-aligned, 1/2/4-thread repeated measurements. Results not yet verified |
 | Memory/resource comparison | **Pending** | No matched peak-RAM/CPU/resource dataset yet |
 | Phase 2 bare-metal OS reproduction | **Not started** | No Phase 2 build, boot or bare-metal inference result yet |
 | Bare-metal vs conventional runtime comparison | **Pending** | Depends on successful Phase 2 boot and inference |
@@ -46,6 +46,14 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 - [x] Added `notebooks/05_p1_integrated_cpu_preparation.ipynb`, combining assembly setup, llama.cpp CPU baseline setup and CLI audit for a fresh Kaggle CPU session.
 - [x] Added `notebooks/06_p1_resume_cli_audit_from_kaggle_v4.ipynb` as an artifact-resume experiment; Kaggle MCP did not mount its input source.
 - [x] Added `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb` to rebuild the audit prerequisites at pinned source revisions without repeating `llama-bench`.
+- [x] Kaggle notebook 07 completed successfully and saved `results/controlled_cpu_cli_audit.json`.
+- [x] Retrieved and stored the complete CLI audit locally as [controlled_cpu_cli_audit_kaggle_20261206.json](../results/controlled_cpu_cli_audit_kaggle_20261206.json).
+- [x] Confirmed assembly CLI controls: `-m`, `-p`, `-n`, `-t`, `--raw`, `--temp` (default 0.0/greedy), `--topp`, and `--print-tokens`; no EOS-ignore option is advertised.
+- [x] Confirmed llama-cli controls: thread and batch-thread settings, prediction cap, temperature, seed, `--ignore-eos`, `--perf`, `--verbose-prompt`, `--no-warmup`, `--simple-io`, and `--single-turn`. The comparison leaves `--ignore-eos` unset so both engines use natural EOS stopping.
+- [x] Recorded the audit runtime as AMD EPYC 7B12, 4 logical CPUs, AVX2/FMA/F16C available, assembly commit `31ec3af...738e` and llama.cpp commit `845648f...5222a`.
+- [x] Added `notebooks/08_p1_controlled_cpu_comparison.ipynb`; JSON and Python code-cell syntax validated. It contains a prompt-token alignment smoke test and a 1/2/4-thread matrix with one warm-up and five measured repetitions.
+- [x] Submitted notebook 08 as private Kaggle kernel `rajneeshaikumar/p1-controlled-cpu-comparison` (kernel ID `150065496`, CPU-only, Internet enabled).
+- [ ] Verify notebook 08 prompt alignment and full comparison output; latest Kaggle status is `RUNNING`.
 - [x] Verified Kaggle MCP bridge connectivity and created private Kaggle notebook `rajneeshaikumar/asm-llm-benchmark-p1-controlled-cpu` (kernel ID `150048716`, version 4; CPU-only, Internet enabled, GPU/TPU disabled).
 - [x] Submitted a Kaggle Save-and-Run-All request for the integrated notebook.
 - [x] Inspected Version 4 execution logs: the failure occurred at the assembly commit assertion in notebook cell `In [19]`, not during build, model download or inference.
@@ -151,15 +159,16 @@ This is a separate run from the earlier baseline, which used llama.cpp commit `8
 - [x] Added notebook 06 as an attempted artifact-resume path. Kaggle versions 1–3 were tested with the source slug, both kernel data-source fields, and the `/code/...` reference; all three runs reported an empty `/kaggle/input`, so the archived Version 4 workspace did not mount through this connector.
 - [x] Added `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb`. It starts a fresh CPU session, pins assembly revision `31ec3af...738e` and llama.cpp revision `845648f...5222a` (the recovered baseline's revision), builds `llama-cli`, and skips rerunning `llama-bench`.
 - [x] Submitted notebook 07 as private Kaggle kernel `rajneeshaikumar/p1-cpu-cli-audit-pinned-revisions` (kernel ID `150061459`, CPU-only, Internet enabled).
-- [ ] Verify notebook 07 completion and collect `controlled_cpu_cli_audit.json`. Kaggle currently reports `RUNNING`; output logs have not yet appeared.
+- [x] Verified notebook 07 completed and downloaded its CLI audit JSON. (This replaces the earlier running-status note.)
 
 ## 4. Work remaining — required to meet the original objective
 
 ### 4.1 Phase 1 controlled CPU comparison
 
 - [x] Create and syntax-validate the CLI capability-audit notebook.
-- [ ] Execute the CLI audit on the same Kaggle CPU workspace; capture actual assembly and llama.cpp help output.
-- [ ] Confirm fixed-token/EOS behavior and greedy-decoding controls from the pinned binaries.
+- [x] Execute the CLI audit on Kaggle and capture actual assembly and llama.cpp help output in `results/controlled_cpu_cli_audit_kaggle_20261206.json`.
+- [x] Confirmed greedy decoding (`--temp 0`) and natural EOS policy: assembly has no EOS-ignore flag, and `llama-cli` is not passed `--ignore-eos`.
+- [ ] Verify notebook 08 smoke-test prompt-token alignment and the full matched benchmark matrix.
 - [ ] Define one benchmark prompt and verify its tokenization; document any tokenizer/model-export differences.
 - [ ] Run assembly inference at 1, 2 and 4 threads with fixed prompt and generation conditions.
 - [ ] Run a matched llama.cpp CLI benchmark with the same prompt, token limit, stopping policy and thread counts. Retain the existing `llama-bench` results as the standardized runtime baseline.
@@ -242,4 +251,4 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 ## 8. Recommended next action
 
-**Current next action: verify `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb`.** The Version 4 artifacts could not be mounted into a new Kaggle session through the connector, so this clean run reconstructs only the CLI-audit prerequisites and does not repeat `llama-bench`. Once `results/controlled_cpu_cli_audit.json` is produced, design the matched 1/2/4-thread inference comparison. Do not assume fixed-token generation or EOS suppression until the pinned binary help confirms the options.
+**Current next action: verify `notebooks/08_p1_controlled_cpu_comparison.ipynb`.** Confirm its smoke test reports matching prompt token counts (and matching token IDs where emitted), then inspect `results/controlled_cpu_comparison.json`. Do not publish a winner until the per-run timings, actual generated-token counts, EOS outcomes and runtime metadata have been reviewed.

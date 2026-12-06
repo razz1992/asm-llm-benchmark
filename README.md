@@ -9,7 +9,7 @@ Reproducible experiments for evaluating a pure x86-64 assembly LLM inference eng
 - **llama.cpp CPU baseline:** Completed CPU-only build and repeated `llama-bench` measurements at 1, 2 and 4 threads. The original raw results are in [results/llama_cpp_cpu_baseline.json](results/llama_cpp_cpu_baseline.json); a separate Version 4 run at llama.cpp commit `845648f` is in [results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json](results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json).
 - **GPU track:** Kaggle GPU runtime inventory completed; llama.cpp CUDA benchmarking has not been run.
 - **Bare-metal OS:** Phase 2 build, boot and inference have not yet been attempted.
-- **P1 in progress:** Kaggle Version 4 completed assembly build/tests, model export, smoke inference and the llama.cpp CPU baseline, then failed at the CLI audit due to a one-character typo in the expected assembly hash. The raw baseline was recovered to `results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json`. The hash was corrected in notebooks 04/05. The Version 4 artifact-resume path could not mount the saved workspace through Kaggle MCP, so `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb` is now running from a fresh CPU session, pinned to the recovered llama.cpp revision and skipping `llama-bench` repetition.
+- **P1 in progress:** The pinned CLI audit completed successfully in Kaggle notebook 07. It verified the assembly options (`-m/-p/-n/-t`, `--temp`, `--print-tokens`) and llama.cpp controls (`--temp`, `--ignore-eos`, `--perf`, `--verbose-prompt`, `--no-warmup`). The audit ran on AMD EPYC 7B12 with AVX2/FMA/F16C. Raw evidence is in [results/controlled_cpu_cli_audit_kaggle_20261206.json](results/controlled_cpu_cli_audit_kaggle_20261206.json). Notebook 08 now runs a prompt-alignment smoke test followed by the controlled 1/2/4-thread comparison; its Kaggle execution is in progress.
 
 > The [project progress tracker](docs/PROJECT_PROGRESS.md) is the source of truth for completed, partial, pending and optional work. Smoke-test results are not presented as controlled comparative benchmarks.
 
@@ -24,14 +24,16 @@ asm-llm-benchmark/
 │   ├── 04_controlled_cpu_cli_audit.ipynb
 │   ├── 05_p1_integrated_cpu_preparation.ipynb
 │   ├── 06_p1_resume_cli_audit_from_kaggle_v4.ipynb
-│   └── 07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb
+│   ├── 07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb
+│   └── 08_p1_controlled_cpu_comparison.ipynb
 ├── docs/
 │   ├── PROJECT_PROGRESS.md
 │   ├── PROJECT_REPORT.md
 │   └── PROJECT_SUMMARY.md
 ├── results/
 │   ├── llama_cpp_cpu_baseline.json
-│   └── llama_cpp_cpu_baseline_kaggle_v4_20261206.json
+│   ├── llama_cpp_cpu_baseline_kaggle_v4_20261206.json
+│   └── controlled_cpu_cli_audit_kaggle_20261206.json
 ├── scripts/
 │   └── inspect_environment.py
 ├── LEARNINGS.md
@@ -45,7 +47,7 @@ asm-llm-benchmark/
 1. Open `notebooks/01_cpu_assembly_inference.ipynb` in Kaggle with a **CPU** accelerator and run it from top to bottom.
 2. Open `notebooks/03_cpu_llamacpp_baseline.ipynb` in the **same Kaggle CPU-only environment**. It reuses the assembly notebook's source checkpoint when present, builds llama.cpp for CPU, converts the checkpoint to GGUF Q8_0, and runs warm-up plus five measured repetitions for 1, 2 and 4 threads.
 3. Open `notebooks/02_gpu_runtime_inventory.ipynb` in a separate Kaggle session with a **GPU** accelerator. It records GPU and CPU capabilities. It does not yet claim to run a llama.cpp GPU benchmark.
-4. After the Version 4 failure, use `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb`. It rebuilds the CLI-audit prerequisites on a fresh CPU session, pins both source revisions, and skips repeating the recovered `llama-bench` baseline. Notebook 06 documents the attempted artifact-resume path; the Kaggle connector did not mount its input source.
+4. Run `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb` to verify the exact pinned CLI capabilities. Then run `notebooks/08_p1_controlled_cpu_comparison.ipynb` for a matched prompt, greedy decoding, natural EOS stopping and 1/2/4-thread repeated measurements. Notebook 08 tries to reuse notebook 07's output artifacts where Kaggle mounts them; otherwise it reconstructs the pinned prerequisites.
 
 The notebooks download model weights and generate binaries/results in the Kaggle working directory. These artifacts are intentionally excluded from Git.
 
