@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-06  
 **Repository:** https://github.com/razz1992/asm-llm-benchmark  
 **Upstream project:** https://github.com/alesha-pro/llm.asm  
-**Tracked upstream revision for the Phase 1 reproduction:** `31ec3af03ce17c317948835e24adcf0b3db738e`
+**Tracked upstream revision for the Phase 1 reproduction:** `31ec3af03ce17c3179488357e24adcf0b3db738e`
 
 This file is the current source of truth for project status. It separates completed experiments from diagnostics, pending work and optional extensions. A completed baseline does not mean that a controlled cross-engine comparison is complete.
 
@@ -25,7 +25,7 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 | Phase 1 assembly reproduction | **Completed** | Build, math tests, model export and inference smoke tests succeeded |
 | Numerical parity validation | **Partially complete** | Diagnostic ran; strict parity was not established |
 | llama.cpp CPU baseline | **Completed** | CPU-only benchmark at 1, 2 and 4 threads; raw JSON committed |
-| Controlled assembly vs llama.cpp comparison | **Pending** | Integrated Kaggle preparation/audit notebook submitted; no execution artifacts or matched measurements verified |
+| Controlled assembly vs llama.cpp comparison | **Pending** | Kaggle Version 4 reached the CLI audit after completing prerequisites; it failed because of a malformed expected commit hash. A resume-only audit notebook is now submitted using Version 4 saved outputs; matched measurements are still pending |
 | Memory/resource comparison | **Pending** | No matched peak-RAM/CPU/resource dataset yet |
 | Phase 2 bare-metal OS reproduction | **Not started** | No Phase 2 build, boot or bare-metal inference result yet |
 | Bare-metal vs conventional runtime comparison | **Pending** | Depends on successful Phase 2 boot and inference |
@@ -38,15 +38,23 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 
 - [x] Created public GitHub repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-llm-benchmark).
 - [x] Created an organized local project with notebooks, documentation, scripts and learning notes.
-- [x] Cloned and pinned the upstream `llm.asm` revision `31ec3af03ce17c317948835e24adcf0b3db738e` for the Phase 1 reproduction.
+- [x] Cloned and pinned the upstream `llm.asm` revision `31ec3af03ce17c3179488357e24adcf0b3db738e` for the Phase 1 reproduction.
 - [x] Added a project README, requirements file and `.gitignore`.
 - [x] Added a separate [LEARNINGS.md](../LEARNINGS.md) with foundational LLM, inference and bare-metal terminology.
 - [x] Added CPU, GPU-inventory and llama.cpp CPU notebooks.
 - [x] Added `notebooks/04_controlled_cpu_cli_audit.ipynb` to inspect the exact pinned assembly and llama.cpp CLI controls.
 - [x] Added `notebooks/05_p1_integrated_cpu_preparation.ipynb`, combining assembly setup, llama.cpp CPU baseline setup and CLI audit for a fresh Kaggle CPU session.
+- [x] Added `notebooks/06_p1_resume_cli_audit_from_kaggle_v4.ipynb` as an artifact-resume experiment; Kaggle MCP did not mount its input source.
+- [x] Added `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb` to rebuild the audit prerequisites at pinned source revisions without repeating `llama-bench`.
 - [x] Verified Kaggle MCP bridge connectivity and created private Kaggle notebook `rajneeshaikumar/asm-llm-benchmark-p1-controlled-cpu` (kernel ID `150048716`, version 4; CPU-only, Internet enabled, GPU/TPU disabled).
 - [x] Submitted a Kaggle Save-and-Run-All request for the integrated notebook.
-- [ ] Verify completion and collect the CLI audit JSON/logs. Kaggle reports `RUNNING`, but returned no output logs or artifacts; execution success is not claimed.
+- [x] Inspected Version 4 execution logs: the failure occurred at the assembly commit assertion in notebook cell `In [19]`, not during build, model download or inference.
+- [x] Identified the typo: the expected hash in notebook 04 was missing the character `7` after `835`; notebook 01 and the actual checkout use `31ec3af03ce17c3179488357e24adcf0b3db738e`.
+- [x] Corrected the assertion in notebooks 04 and 05.
+- [x] Recovered Version 4's completed llama.cpp CPU baseline to `results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json`.
+- [x] Added `notebooks/06_p1_resume_cli_audit_from_kaggle_v4.ipynb` to reuse archived Version 4 outputs and run only the remaining CLI audit.
+- [x] Created private Kaggle resume notebook `rajneeshaikumar/p1-resume-cli-audit-from-kaggle-version-4-outputs` (kernel ID `150060338`, CPU-only, Internet enabled) with Version 4 notebook output configured as a kernel data source.
+- [ ] Verify that the archived Version 4 output is mounted and the resume CLI audit completes. Current Kaggle status is `RUNNING`; logs have not yet appeared.
 - [x] Validated the new notebook's JSON structure and Python code-cell syntax.
 - [x] Pushed project changes to the public `main` branch.
 
@@ -110,6 +118,40 @@ Median throughput, tokens/second, across five measured samples:
 - [x] Recorded the llama.cpp and model metadata in the JSON.
 
 **Interpretation:** this completes the llama.cpp CPU baseline, not the assembly-vs-llama.cpp comparison.
+
+### 3.6 Kaggle Version 4 run — failure diagnosis and recovered baseline (2026-12-06)
+
+The integrated Kaggle run completed the following work before failing:
+
+- [x] Confirmed AVX2, FMA and F16C on the CPU-only runtime.
+- [x] Built the pinned Phase 1 assembly executable and ran all included math/SIMD tests successfully.
+- [x] Downloaded Qwen3-0.6B and exported the 613.66 MiB Q8_0 `.asmbin v2` model.
+- [x] Ran the assembly smoke inference with exit code 0.
+- [x] Ran the reference diagnostic. It reported cosine similarities of 0.9997449 (Python Q8_0 vs PyTorch FP32), 0.999692132 (assembly vs Python Q8_0) and 0.9993875 (assembly vs PyTorch FP32). This does not establish strict numerical parity.
+- [x] Built llama.cpp and completed its CPU `llama-bench` baseline at 1, 2 and 4 threads, with one warm-up and five measured samples for prefill and decode.
+- [x] Recovered and committed the raw run as [llama_cpp_cpu_baseline_kaggle_v4_20261206.json](../results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json).
+
+**Failure root cause:** the CLI audit in notebook 04 compared the actual assembly checkout against a malformed expected hash. Notebook 01 correctly pins `31ec3af03ce17c3179488357e24adcf0b3db738e` (40 characters), and the runtime printed that same commit. Notebook 04 accidentally expected `31ec3af03ce17c317948835e24adcf0b3db738e` (39 characters; missing the `7` after `835`). The assertion failed at Papermill cell `In [19]`. This was a deterministic validation typo, not an assembly build failure, model download failure, inference crash, out-of-memory error or CPU benchmark failure.
+
+#### Recovered llama.cpp baseline from Version 4
+
+The run used Intel Xeon @ 2.20 GHz, 4 logical CPUs, a 4-CPU cgroup quota, and AVX2/FMA/F16C. Its llama.cpp revision was `845648f8a0a74c018feeb2209df046b16cb7522a`.
+
+| Threads | Prefill median (tok/s) | Decode median (tok/s) |
+|---:|---:|---:|
+| 1 | 45.68 | 12.11 |
+| 2 | 86.68 | 21.83 |
+| 4 | 99.85 | 28.08 |
+
+This is a separate run from the earlier baseline, which used llama.cpp commit `800ae7e238eb42785f97e0d83e76b728d7d4e399`. Keep the raw files separate; do not merge their repetitions or treat them as a same-version comparison.
+
+### 3.7 Recovery path
+
+- [x] Corrected the expected assembly hash in notebooks 04 and 05.
+- [x] Added notebook 06 as an attempted artifact-resume path. Kaggle versions 1–3 were tested with the source slug, both kernel data-source fields, and the `/code/...` reference; all three runs reported an empty `/kaggle/input`, so the archived Version 4 workspace did not mount through this connector.
+- [x] Added `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb`. It starts a fresh CPU session, pins assembly revision `31ec3af...738e` and llama.cpp revision `845648f...5222a` (the recovered baseline's revision), builds `llama-cli`, and skips rerunning `llama-bench`.
+- [x] Submitted notebook 07 as private Kaggle kernel `rajneeshaikumar/p1-cpu-cli-audit-pinned-revisions` (kernel ID `150061459`, CPU-only, Internet enabled).
+- [ ] Verify notebook 07 completion and collect `controlled_cpu_cli_audit.json`. Kaggle currently reports `RUNNING`; output logs have not yet appeared.
 
 ## 4. Work remaining — required to meet the original objective
 
@@ -200,4 +242,4 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 ## 8. Recommended next action
 
-**Current next action: verify the Kaggle execution of `notebooks/05_p1_integrated_cpu_preparation.ipynb`.** The notebook has been submitted to the private Kaggle kernel, but its session output has not yet been returned. Once execution is confirmed, inspect `results/controlled_cpu_cli_audit.json`, then implement the matched 1/2/4-thread inference comparison. Do not assume fixed-token generation or EOS suppression until the pinned binary help confirms the options.
+**Current next action: verify `notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb`.** The Version 4 artifacts could not be mounted into a new Kaggle session through the connector, so this clean run reconstructs only the CLI-audit prerequisites and does not repeat `llama-bench`. Once `results/controlled_cpu_cli_audit.json` is produced, design the matched 1/2/4-thread inference comparison. Do not assume fixed-token generation or EOS suppression until the pinned binary help confirms the options.

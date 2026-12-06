@@ -4,7 +4,7 @@
 
 Reproduce the assembly LLM inference project at [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm), including its Linux-hosted Phase 1 inference engine and Phase 2 bare-metal OS, then compare inference speed, memory consumption and resource efficiency with a conventional runtime such as llama.cpp.
 
-**Status as of 2026-12-06:** Phase 1 assembly build-and-smoke-inference is reproduced, and the llama.cpp CPU baseline is complete. An integrated Kaggle CPU preparation/CLI-audit notebook has been added and submitted through Kaggle MCP, but its execution output is not yet verified. A controlled cross-engine comparison, resource-efficiency comparison and Phase 2 bare-metal reproduction remain outstanding.
+**Status as of 2026-12-06:** Kaggle Version 4 completed the assembly build, math/SIMD tests, model export, smoke inference and a new llama.cpp CPU baseline, then failed only at the CLI audit due to a one-character typo in the expected commit hash. The corrected check is in notebooks 04/05. The raw llama.cpp baseline was recovered to `results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json`. The Version 4 output could not be mounted into a new session through Kaggle MCP, so a fresh notebook 07 is running the CLI audit with the same pinned llama.cpp commit while skipping the repeated `llama-bench` baseline. Its execution is pending verification. The controlled comparison, resource-efficiency measurements and Phase 2 bare-metal reproduction remain outstanding.
 
 See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full work breakdown and checklist.
 
@@ -12,7 +12,7 @@ See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full work breakdown and c
 
 ### Phase 1 assembly reproduction
 
-- Pinned upstream revision: `31ec3af03ce17c317948835e24adcf0b3db738e`.
+- Pinned upstream revision: `31ec3af03ce17c3179488357e24adcf0b3db738e`.
 - Inspected the Kaggle CPU runtime and confirmed AVX2, FMA and F16C support.
 - Installed NASM 2.16.01 and built the optimized Phase 1 inference and math-test targets.
 - Produced a statically linked x86-64 ELF executable of approximately 18 KB.
@@ -44,6 +44,21 @@ Median throughput:
 | 4 | 94.17 | 20.62 |
 
 This is a completed llama.cpp baseline, **not yet a controlled comparison** with the assembly engine. The assembly figures currently available are smoke-test observations with different run conditions.
+
+### Recovered Kaggle Version 4 baseline (2026-12-06)
+
+- llama.cpp commit: `845648f8a0a74c018feeb2209df046b16cb7522a`.
+- CPU runtime: Intel Xeon @ 2.20 GHz, 4 logical CPUs, 4-CPU quota, AVX2/FMA/F16C.
+- One warm-up and five measured repetitions at 1, 2 and 4 threads.
+- Raw output: [llama_cpp_cpu_baseline_kaggle_v4_20261206.json](../results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json).
+
+| Threads | Prefill median (tok/s) | Decode median (tok/s) |
+|---:|---:|---:|
+| 1 | 45.68 | 12.11 |
+| 2 | 86.68 | 21.83 |
+| 4 | 99.85 | 28.08 |
+
+This run uses a different llama.cpp commit from the earlier baseline. Keep the two raw datasets separate.
 
 ### GPU inventory
 
@@ -82,4 +97,7 @@ Public repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-
 - [GPU runtime inventory notebook](../notebooks/02_gpu_runtime_inventory.ipynb)
 - [llama.cpp CPU baseline notebook](../notebooks/03_cpu_llamacpp_baseline.ipynb)
 - [Integrated P1 CPU preparation and CLI audit notebook](../notebooks/05_p1_integrated_cpu_preparation.ipynb)
-- [Raw llama.cpp CPU results](../results/llama_cpp_cpu_baseline.json)
+- [P1 resume CLI audit notebook (artifact mount attempt)](../notebooks/06_p1_resume_cli_audit_from_kaggle_v4.ipynb)
+- [P1 fresh CPU CLI audit notebook](../notebooks/07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb)
+- [Original llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline.json)
+- [Recovered Version 4 llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json)
