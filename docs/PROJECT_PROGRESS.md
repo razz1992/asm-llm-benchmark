@@ -25,12 +25,12 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 | Phase 1 assembly reproduction | **Completed** | Build, math tests, model export and inference smoke tests succeeded |
 | Numerical parity validation | **Partially complete** | Diagnostic ran; strict parity was not established |
 | llama.cpp CPU baseline | **Completed** | CPU-only benchmark at 1, 2 and 4 threads; raw JSON committed |
-| Controlled assembly vs llama.cpp comparison | **In progress** | CLI audit completed; notebook 08 submitted for prompt-aligned, 1/2/4-thread repeated measurements. Results not yet verified |
+| Controlled assembly vs llama.cpp comparison | **Completed (initial dataset)** | Notebook 08 Version 3 completed; 15 measured runs per engine across 1/2/4 threads. Prompt token counts matched; raw results and caveats are recorded |
 | Memory/resource comparison | **Pending** | No matched peak-RAM/CPU/resource dataset yet |
 | Phase 2 bare-metal OS reproduction | **Not started** | No Phase 2 build, boot or bare-metal inference result yet |
 | Bare-metal vs conventional runtime comparison | **Pending** | Depends on successful Phase 2 boot and inference |
 | llama.cpp CUDA/GPU experiment | **Optional / pending** | GPU runtime inventory only; no CUDA benchmark |
-| Final consolidated report | **In progress** | Baseline data exists; report and conclusions need updating after controlled experiments |
+| Final consolidated report | **Partially updated** | Initial controlled CPU results and caveats documented; resource profiling, numerical-parity investigation and Phase 2 evidence remain outstanding |
 
 ## 3. Completed work
 
@@ -53,7 +53,11 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 - [x] Recorded the audit runtime as AMD EPYC 7B12, 4 logical CPUs, AVX2/FMA/F16C available, assembly commit `31ec3af...738e` and llama.cpp commit `845648f...5222a`.
 - [x] Added `notebooks/08_p1_controlled_cpu_comparison.ipynb`; JSON and Python code-cell syntax validated. It contains a prompt-token alignment smoke test and a 1/2/4-thread matrix with one warm-up and five measured repetitions.
 - [x] Submitted notebook 08 as private Kaggle kernel `rajneeshaikumar/p1-controlled-cpu-comparison` (kernel ID `150065496`, CPU-only, Internet enabled).
-- [ ] Verify notebook 08 prompt alignment and full comparison output; latest Kaggle status is `RUNNING`.
+- [x] Verified the Version 3 smoke test: both CLIs exited successfully and the shared prompt was 90 tokens in both engines. Assembly token IDs were captured; the pinned llama.cpp CLI did not emit token IDs, so only token-count equality is asserted.
+- [x] Completed 15 measured runs per engine (five each at 1, 2 and 4 threads), plus three warm-ups per engine. Run order alternated by repetition.
+- [x] Downloaded and retained the raw comparison JSON, raw smoke evidence and CLI audit for Kaggle Version 3 in `results/`.
+- [x] Validated all run counts, prompt counts, source revisions and the llama.cpp rate/time-derived token-count residuals.
+- [x] Verified notebook 08 Version 3 completed successfully on 2026-12-06 (Kaggle reported 1,396.3 seconds). The notebook generated the controlled comparison JSON and supporting smoke/audit artifacts.
 - [x] Verified Kaggle MCP bridge connectivity and created private Kaggle notebook `rajneeshaikumar/asm-llm-benchmark-p1-controlled-cpu` (kernel ID `150048716`, version 4; CPU-only, Internet enabled, GPU/TPU disabled).
 - [x] Submitted a Kaggle Save-and-Run-All request for the integrated notebook.
 - [x] Inspected Version 4 execution logs: the failure occurred at the assembly commit assertion in notebook cell `In [19]`, not during build, model download or inference.
@@ -62,7 +66,7 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 - [x] Recovered Version 4's completed llama.cpp CPU baseline to `results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json`.
 - [x] Added `notebooks/06_p1_resume_cli_audit_from_kaggle_v4.ipynb` to reuse archived Version 4 outputs and run only the remaining CLI audit.
 - [x] Created private Kaggle resume notebook `rajneeshaikumar/p1-resume-cli-audit-from-kaggle-version-4-outputs` (kernel ID `150060338`, CPU-only, Internet enabled) with Version 4 notebook output configured as a kernel data source.
-- [ ] Verify that the archived Version 4 output is mounted and the resume CLI audit completes. Current Kaggle status is `RUNNING`; logs have not yet appeared.
+- [x] Verified that the archived Version 4 artifact-mount attempt did not expose prior output files through the Kaggle connector; notebook 07 used a fresh pinned-source build instead.
 - [x] Validated the new notebook's JSON structure and Python code-cell syntax.
 - [x] Pushed project changes to the public `main` branch.
 
@@ -168,16 +172,16 @@ This is a separate run from the earlier baseline, which used llama.cpp commit `8
 - [x] Create and syntax-validate the CLI capability-audit notebook.
 - [x] Execute the CLI audit on Kaggle and capture actual assembly and llama.cpp help output in `results/controlled_cpu_cli_audit_kaggle_20261206.json`.
 - [x] Confirmed greedy decoding (`--temp 0`) and natural EOS policy: assembly has no EOS-ignore flag, and `llama-cli` is not passed `--ignore-eos`.
-- [ ] Verify notebook 08 smoke-test prompt-token alignment and the full matched benchmark matrix.
-- [ ] Define one benchmark prompt and verify its tokenization; document any tokenizer/model-export differences.
-- [ ] Run assembly inference at 1, 2 and 4 threads with fixed prompt and generation conditions.
-- [ ] Run a matched llama.cpp CLI benchmark with the same prompt, token limit, stopping policy and thread counts. Retain the existing `llama-bench` results as the standardized runtime baseline.
-- [ ] Use at least one warm-up and five measured repetitions for each engine/configuration.
-- [ ] Record per-run raw measurements, not only aggregate averages.
-- [ ] Report prefill and decode separately, including median, spread and sample count.
-- [ ] Explicitly caveat prefill comparisons because llama.cpp batched prompt processing and assembly token-by-token prefill are different workloads.
-- [ ] Treat decode as more directly comparable, while documenting any remaining differences in quantization, tokenization, sampling and stopping behavior.
-- [ ] Do not claim a winner until matched measurements are complete.
+- [x] Verify notebook 08 smoke-test prompt-token alignment and the full matched benchmark matrix.
+- [x] Define one benchmark prompt and verify its token count; both engines processed 90 prompt tokens. Assembly token IDs were captured, but llama.cpp token IDs were not emitted by the pinned CLI, so exact token-ID parity is not claimed.
+- [x] Run assembly inference at 1, 2 and 4 threads with fixed prompt and generation conditions.
+- [x] Run a matched llama.cpp CLI workload with the same raw prompt, 128-token cap, greedy sampling, natural EOS policy and thread counts. Retain the existing `llama-bench` results as the standardized runtime baseline.
+- [x] Use one warm-up and five measured repetitions per engine/thread configuration.
+- [x] Record per-run raw measurements and the supporting smoke/audit evidence.
+- [x] Report prefill and decode separately, with medians, five-sample ranges and sample counts.
+- [x] Caveat prefill comparisons because llama.cpp batches prompt tokens while assembly processes prompt tokens sequentially.
+- [x] Document quantization/export, token-ID visibility, natural stopping and actual generated-token-count differences.
+- [x] Complete the initial matched dataset without making an unconditional performance-winner claim.
 
 ### 4.2 Memory and resource-efficiency measurements
 
@@ -232,12 +236,12 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 - [x] Public repository and reproducible notebook structure created.
 - [x] Raw llama.cpp CPU baseline JSON committed.
-- [ ] Update the detailed report with the llama.cpp CPU baseline and corrected status.
-- [ ] Update the project summary after controlled CPU comparison.
-- [ ] Keep this progress tracker current after each completed experiment.
-- [ ] Add raw result files and environment metadata for subsequent benchmark runs.
-- [ ] Add final charts/tables with methodology caveats and limitations.
-- [ ] State clearly which claims were reproduced, which were not, and how the results differ from upstream claims.
+- [x] Update the detailed report with the controlled comparison and its methodology caveats.
+- [x] Update the project summary after the controlled CPU comparison.
+- [x] Update this progress tracker with the Version 3 result and remaining work.
+- [x] Add raw comparison, smoke and CLI audit JSON files with environment metadata.
+- [x] Add median/range tables and explicit methodology/correctness limitations.
+- [x] State which claims were reproduced, which were not, and how the results differ from upstream claims.
 
 ## 7. Benchmark interpretation rules
 
@@ -251,4 +255,4 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 ## 8. Recommended next action
 
-**Current next action: verify `notebooks/08_p1_controlled_cpu_comparison.ipynb`.** Confirm its smoke test reports matching prompt token counts (and matching token IDs where emitted), then inspect `results/controlled_cpu_comparison.json`. Do not publish a winner until the per-run timings, actual generated-token counts, EOS outcomes and runtime metadata have been reviewed.
+**Current next action: measure runtime resource use for both engines.** Capture peak RSS, CPU utilization and CPU time alongside the already-recorded executable/model sizes, using the same CPU runtime, prompt and thread matrix. Also repeat the 2-thread llama.cpp condition because one of its five prefill samples is a pronounced low outlier (24.32 tok/s versus 60.59–72.47 tok/s for the other four). Keep the numerical-parity investigation and Phase 2 bare-metal work as separate workstreams.

@@ -4,7 +4,7 @@
 
 Reproduce the assembly LLM inference project at [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm), including its Linux-hosted Phase 1 inference engine and Phase 2 bare-metal OS, then compare inference speed, memory consumption and resource efficiency with a conventional runtime such as llama.cpp.
 
-**Status as of 2026-12-06:** Kaggle Version 4 completed the assembly build, math/SIMD tests, model export, smoke inference and llama.cpp CPU baseline, then failed at a malformed commit-hash assertion. The typo was corrected. Notebook 07 completed the pinned CLI audit on AMD EPYC 7B12 and confirmed greedy decoding and natural EOS controls. The full audit is saved as `results/controlled_cpu_cli_audit_kaggle_20261206.json`. Notebook 08 has been submitted for the matched 1/2/4-thread comparison; execution is still in progress. Resource-efficiency measurements and Phase 2 bare-metal reproduction remain outstanding.
+**Status as of 2026-12-06:** Kaggle notebook 08 Version 3 completed successfully (Kaggle reported 1,396.3 seconds). It contains 15 measured runs per engine across 1/2/4 threads, plus three warm-ups per engine. The smoke test confirmed matching 90-token prompt counts. Median prefill throughput was higher for llama.cpp and median decode throughput was higher for assembly on this runtime; this is an initial dataset, not a universal winner claim. The 2-thread llama.cpp samples include a pronounced outlier. Raw comparison, smoke and audit JSON are retained in `results/controlled_cpu_*_kaggle_v3_20261206.json`. Resource profiling, numerical-parity investigation and Phase 2 bare-metal reproduction remain outstanding.
 
 See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full work breakdown and checklist.
 
@@ -43,7 +43,7 @@ Median throughput:
 | 2 | 79.52 | 16.04 |
 | 4 | 94.17 | 20.62 |
 
-This is a completed llama.cpp baseline, **not yet a controlled comparison** with the assembly engine. The assembly figures currently available are smoke-test observations with different run conditions.
+This is the separate llama.cpp baseline dataset, **not the notebook 08 CLI comparison**. Keep the two datasets distinct because they use different measurement methods and runtime/source histories.
 
 ### Recovered Kaggle Version 4 baseline (2026-12-06)
 
@@ -69,7 +69,29 @@ This run uses a different llama.cpp commit from the earlier baseline. Keep the t
 - `llama-cli` supports `--temp`, `--perf`, `--verbose-prompt`, `--no-warmup`, and `--ignore-eos`. The matched run does not use `--ignore-eos`, so EOS stopping remains enabled.
 - Full raw help output: [controlled_cpu_cli_audit_kaggle_20261206.json](../results/controlled_cpu_cli_audit_kaggle_20261206.json).
 
-The controlled benchmark notebook uses a prompt-alignment smoke test before 1/2/4-thread repeated measurements. Its results are not yet available.
+The controlled benchmark notebook completed in Kaggle Version 3. See the next section for its throughput summary and limitations.
+
+### Controlled assembly vs llama.cpp CPU comparison (Kaggle notebook 08, Version 3)
+
+- Runtime: Intel Xeon @ 2.20 GHz, 4 logical CPUs, affinity 0–3, 4-CPU cgroup quota; AVX2/FMA/F16C available.
+- Model: Qwen3-0.6B from the same BF16 checkpoint; assembly `.asmbin v2` Q8_0/FP16 scales (643,469,504 bytes), llama.cpp GGUF Q8_0 (804,753,248 bytes).
+- Workload: one fixed prompt (SHA-256 `64686e81a92bf2fd69298c35cca2c0c6362ffbbb37ec855ef506529ec0c72313`), 90 prompt tokens, greedy decoding, max 128 output tokens, natural EOS, 1/2/4 threads, one warm-up and five measured repetitions per engine/thread.
+
+| Engine | Threads | Prefill median (tok/s) | Decode median (tok/s) |
+|---|---:|---:|---:|
+| Assembly | 1 | 19.17 | 13.90 |
+| Assembly | 2 | 33.95 | 24.91 |
+| Assembly | 4 | 35.23 | 26.87 |
+| llama.cpp | 1 | 38.78 | 10.12 |
+| llama.cpp | 2 | 66.16 | 17.84 |
+| llama.cpp | 4 | 83.21 | 22.76 |
+
+Interpretation: llama.cpp has the higher median prefill rate; assembly has the higher median decode rate in this run. Prefill algorithms differ (batched vs token-by-token). Assembly reached 128 generated tokens in all measured runs; llama.cpp stopped at 127. llama.cpp token counts were derived from timing × rate because its usage counters were zero, with residuals below 0.000005 token. Prompt token counts match, but exact token IDs could not be compared because the CLI did not emit them. The 2-thread llama.cpp set has a low prefill outlier (24.32 tok/s versus 60.59–72.47 for the other four samples); repeat this condition. No peak RSS or CPU utilization/time data were collected.
+
+Raw data:
+- [Controlled comparison](../results/controlled_cpu_comparison_kaggle_v3_20261206.json)
+- [Smoke evidence](../results/controlled_cpu_smoke_evidence_kaggle_v3_20261206.json)
+- [CLI audit](../results/controlled_cpu_cli_audit_kaggle_v3_20261206.json)
 
 ### GPU inventory
 
@@ -80,13 +102,12 @@ The controlled benchmark notebook uses a prompt-alignment smoke test before 1/2/
 
 ## What remains
 
-1. **Controlled CPU comparison:** matched prompts, generation length, stopping behavior, thread counts, warm-up and repeated measurements for assembly and llama.cpp.
-2. **Resource measurements:** peak RSS, system memory, CPU utilization/CPU time, executable size and model size; memory bandwidth and energy only if measurable.
+1. **Resource measurements:** capture peak RSS, system memory, CPU utilization and CPU time; compare these separately from executable/model file sizes.
+2. **Repeatability check:** repeat the 2-thread llama.cpp condition because one of five prefill samples is a pronounced outlier.
 3. **Phase 2 bare-metal OS:** inspect build/boot requirements, verify virtualization feasibility, build, boot, load the model and attempt inference.
 4. **Bare-metal comparison:** compare Phase 1, Phase 2 and llama.cpp only where workloads and metrics are comparable.
 5. **Accuracy follow-up:** inspect full top-k/logit differences and define explicit numerical acceptance criteria.
 6. **Optional GPU extension:** build llama.cpp with CUDA and measure throughput, GPU utilization and GPU memory separately.
-7. **Final reporting:** update the detailed report with baseline data and later publish controlled benchmark results and limitations.
 
 ## Key assumptions and cautions
 
@@ -114,3 +135,6 @@ Public repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-
 - [CLI audit evidence](../results/controlled_cpu_cli_audit_kaggle_20261206.json)
 - [Original llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline.json)
 - [Recovered Version 4 llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json)
+- [Controlled comparison results](../results/controlled_cpu_comparison_kaggle_v3_20261206.json)
+- [Controlled comparison smoke evidence](../results/controlled_cpu_smoke_evidence_kaggle_v3_20261206.json)
+- [Controlled comparison CLI audit](../results/controlled_cpu_cli_audit_kaggle_v3_20261206.json)

@@ -1,0 +1,54 @@
+{
+  "timestamp_utc": "2026-12-06T17:28:02.473264+00:00",
+  "assembly": {
+    "command": [
+      "/kaggle/working/llm-asm-benchmark/llm.asm/build-kaggle/asm-llm",
+      "-m",
+      "/kaggle/working/llm-asm-benchmark/llm.asm/models/qwen3-0.6b-q8_0.asmbin",
+      "-p",
+      "Explain how a modern CPU memory hierarchy works. Describe the roles of registers, L1, L2, and L3 caches, main memory, cache lines, temporal locality, spatial locality, and cache coherence. Explain why a cache miss is expensive, how prefetching helps, and how a programmer can improve locality when processing a large array. Use clear technical language and one practical example.",
+      "-n",
+      "16",
+      "-t",
+      "2",
+      "--temp",
+      "0",
+      "--print-tokens"
+    ],
+    "returncode": 0,
+    "wall_time_s": 3.2667346050000106,
+    "stdout": "A modern CPU memory hierarchy is a layered system designed to optimize data access and minimize\n",
+    "stderr": "PROMPT_TOKENS:151644,872,198,840,20772,1246,264,6481,13940,4938,28922,4278,13,60785,279,12783,315,24740,11,444,16,11,444,17,11,323,444,18,53588,11,1887,4938,11,6500,5128,11,35915,68087,11,27979,68087,11,323,6500,77825,13,81917,3170,264,6500,3116,374,11392,11,1246,90477,287,8609,11,323,1246,264,47788,646,7269,68087,979,8692,264,3460,1334,13,5443,2797,10916,4128,323,825,14976,3110,13,151645,198,151644,77091,198,151667,271,151668,271\nGEN_TOKENS:32,6481,13940,4938,28922,374,264,63141,1849,6188,311,29436,821,2615,323,29337\n[asm-llm] prefill: 90 tok in 2686.09 ms (33.51 tok/s)\n[asm-llm] decode : 16 tok in 572.07 ms (26.22 tok/s, threads=2)\n"
+  },
+  "llama_cpp": {
+    "command": [
+      "/kaggle/working/llm-asm-benchmark/llama.cpp/build/bin/llama-cli",
+      "-m",
+      "/kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf",
+      "-p",
+      "Explain how a modern CPU memory hierarchy works. Describe the roles of registers, L1, L2, and L3 caches, main memory, cache lines, temporal locality, spatial locality, and cache coherence. Explain why a cache miss is expensive, how prefetching helps, and how a programmer can improve locality when processing a large array. Use clear technical language and one practical example.",
+      "-n",
+      "16",
+      "-t",
+      "2",
+      "-tb",
+      "2",
+      "--temp",
+      "0",
+      "--seed",
+      "42",
+      "--no-warmup",
+      "--perf",
+      "--no-display-prompt",
+      "--simple-io",
+      "--single-turn",
+      "--verbose-prompt",
+      "--chat-template-kwargs",
+      "{\"enable_thinking\":false}"
+    ],
+    "returncode": 0,
+    "wall_time_s": 8.95575712699997,
+    "stdout": "\n\nLoading model... \n\n\u2584\u2584 \u2584\u2584\n\u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588  \u2580\u2580\u2588\u2584 \u2588\u2588\u2588\u2584\u2588\u2588\u2588\u2584  \u2580\u2580\u2588\u2584    \u2584\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2584 \u2588\u2588\u2588\u2588\u2584\n\u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588    \u2588\u2588    \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2580\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2580 \u2588\u2588\u2588\u2588\u2580\n                                    \u2588\u2588    \u2588\u2588\n                                    \u2580\u2580    \u2580\u2580\n\nbuild      : b13032-845648f8a\nmodel      : /kaggle/working/llm-asm-benchmark/models/qwen3-0.6b-q8_0.gguf\nftype      : Q8_0\nmodalities : text\n\navailable commands:\n  /exit or Ctrl+C     stop or exit\n  /regen              regenerate the last response\n  /clear              clear the chat history\n  /read <file>        add a text file\n  /glob <pattern>     add text files using globbing pattern\n\n\n\n> Explain how a modern CPU memory hierarchy works. Describe the roles of registers, L1, L2, and L3 caches, main memory, cache lines, temporal locality, spatial locality, and cache coherence. Explain why a cache miss is expensive, how prefetching helps, and how a programmer can improve locality when processing a large array. Use clear technical language and one practical example.\nA modern CPU memory hierarchy is a sophisticated system designed to optimize data access and minimize\n\n[ Prompt: 73.6 t/s | Generation: 17.9 t/s ]\n\n[BENCH_METRICS] prompt_tokens=0 generated_tokens=0 prefill_ms=1223.591000 decode_ms=840.070000 prefill_tok_s=73.553990 decode_tok_s=17.855655\n\n\n\nExiting...\n",
+    "stderr": ""
+  }
+}
