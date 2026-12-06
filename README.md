@@ -9,7 +9,7 @@ Reproducible experiments for evaluating a pure x86-64 assembly LLM inference eng
 - **llama.cpp CPU baseline:** Completed CPU-only build and repeated `llama-bench` measurements at 1, 2 and 4 threads. Raw results are committed in [results/llama_cpp_cpu_baseline.json](results/llama_cpp_cpu_baseline.json).
 - **GPU track:** Kaggle GPU runtime inventory completed; llama.cpp CUDA benchmarking has not been run.
 - **Bare-metal OS:** Phase 2 build, boot and inference have not yet been attempted.
-- **P1 in progress:** A CLI capability-audit notebook has been added. Run it on the same Kaggle CPU workspace to verify EOS, fixed-token, greedy-decoding and timing controls before running matched benchmarks.
+- **P1 in progress:** Added `notebooks/05_p1_integrated_cpu_preparation.ipynb`, which combines the assembly and llama.cpp prerequisites with the CLI capability audit for a fresh Kaggle CPU session. A private Kaggle notebook was created and a Save-and-Run-All request submitted through Kaggle MCP (CPU-only, Internet enabled). Kaggle currently reports the session as `RUNNING`, but has returned no execution logs or output artifacts; therefore the audit and controlled comparison are **not yet verified complete**.
 
 > The [project progress tracker](docs/PROJECT_PROGRESS.md) is the source of truth for completed, partial, pending and optional work. Smoke-test results are not presented as controlled comparative benchmarks.
 
@@ -21,7 +21,8 @@ asm-llm-benchmark/
 │   ├── 01_cpu_assembly_inference.ipynb
 │   ├── 02_gpu_runtime_inventory.ipynb
 │   ├── 03_cpu_llamacpp_baseline.ipynb
-│   └── 04_controlled_cpu_cli_audit.ipynb
+│   ├── 04_controlled_cpu_cli_audit.ipynb
+│   └── 05_p1_integrated_cpu_preparation.ipynb
 ├── docs/
 │   ├── PROJECT_PROGRESS.md
 │   ├── PROJECT_REPORT.md
@@ -41,7 +42,7 @@ asm-llm-benchmark/
 1. Open `notebooks/01_cpu_assembly_inference.ipynb` in Kaggle with a **CPU** accelerator and run it from top to bottom.
 2. Open `notebooks/03_cpu_llamacpp_baseline.ipynb` in the **same Kaggle CPU-only environment**. It reuses the assembly notebook's source checkpoint when present, builds llama.cpp for CPU, converts the checkpoint to GGUF Q8_0, and runs warm-up plus five measured repetitions for 1, 2 and 4 threads.
 3. Open `notebooks/02_gpu_runtime_inventory.ipynb` in a separate Kaggle session with a **GPU** accelerator. It records GPU and CPU capabilities. It does not yet claim to run a llama.cpp GPU benchmark.
-4. After the CPU assembly and llama.cpp baseline notebooks have run in the same Kaggle CPU workspace, run `notebooks/04_controlled_cpu_cli_audit.ipynb`. It inspects the exact assembly and llama.cpp CLI controls before a matched benchmark is designed. It does not yet run the comparison.
+4. For a fresh Kaggle session, run `notebooks/05_p1_integrated_cpu_preparation.ipynb`. It combines the Phase 1 assembly setup, llama.cpp CPU baseline setup and CLI audit into one CPU-only run. Review `results/controlled_cpu_cli_audit.json` before implementing the matched comparison. The integrated notebook has been submitted through Kaggle MCP, but its execution output is not yet verified.
 
 The notebooks download model weights and generate binaries/results in the Kaggle working directory. These artifacts are intentionally excluded from Git.
 

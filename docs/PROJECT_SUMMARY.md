@@ -4,7 +4,7 @@
 
 Reproduce the assembly LLM inference project at [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm), including its Linux-hosted Phase 1 inference engine and Phase 2 bare-metal OS, then compare inference speed, memory consumption and resource efficiency with a conventional runtime such as llama.cpp.
 
-**Status as of 2026-12-02:** Phase 1 assembly build-and-smoke-inference is reproduced, and the llama.cpp CPU baseline is complete. A controlled cross-engine comparison, resource-efficiency comparison and Phase 2 bare-metal reproduction remain outstanding.
+**Status as of 2026-12-06:** Phase 1 assembly build-and-smoke-inference is reproduced, and the llama.cpp CPU baseline is complete. An integrated Kaggle CPU preparation/CLI-audit notebook has been added and submitted through Kaggle MCP, but its execution output is not yet verified. A controlled cross-engine comparison, resource-efficiency comparison and Phase 2 bare-metal reproduction remain outstanding.
 
 See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full work breakdown and checklist.
 
@@ -81,4 +81,5 @@ Public repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-
 - [CPU assembly notebook](../notebooks/01_cpu_assembly_inference.ipynb)
 - [GPU runtime inventory notebook](../notebooks/02_gpu_runtime_inventory.ipynb)
 - [llama.cpp CPU baseline notebook](../notebooks/03_cpu_llamacpp_baseline.ipynb)
+- [Integrated P1 CPU preparation and CLI audit notebook](../notebooks/05_p1_integrated_cpu_preparation.ipynb)
 - [Raw llama.cpp CPU results](../results/llama_cpp_cpu_baseline.json)

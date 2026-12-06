@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-**Last updated:** 2026-12-02  
+**Last updated:** 2026-12-06  
 **Repository:** https://github.com/razz1992/asm-llm-benchmark  
 **Upstream project:** https://github.com/alesha-pro/llm.asm  
 **Tracked upstream revision for the Phase 1 reproduction:** `31ec3af03ce17c317948835e24adcf0b3db738e`
@@ -25,7 +25,7 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 | Phase 1 assembly reproduction | **Completed** | Build, math tests, model export and inference smoke tests succeeded |
 | Numerical parity validation | **Partially complete** | Diagnostic ran; strict parity was not established |
 | llama.cpp CPU baseline | **Completed** | CPU-only benchmark at 1, 2 and 4 threads; raw JSON committed |
-| Controlled assembly vs llama.cpp comparison | **Pending** | Existing assembly numbers are smoke tests, not matched benchmark runs |
+| Controlled assembly vs llama.cpp comparison | **Pending** | Integrated Kaggle preparation/audit notebook submitted; no execution artifacts or matched measurements verified |
 | Memory/resource comparison | **Pending** | No matched peak-RAM/CPU/resource dataset yet |
 | Phase 2 bare-metal OS reproduction | **Not started** | No Phase 2 build, boot or bare-metal inference result yet |
 | Bare-metal vs conventional runtime comparison | **Pending** | Depends on successful Phase 2 boot and inference |
@@ -43,6 +43,10 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 - [x] Added a separate [LEARNINGS.md](../LEARNINGS.md) with foundational LLM, inference and bare-metal terminology.
 - [x] Added CPU, GPU-inventory and llama.cpp CPU notebooks.
 - [x] Added `notebooks/04_controlled_cpu_cli_audit.ipynb` to inspect the exact pinned assembly and llama.cpp CLI controls.
+- [x] Added `notebooks/05_p1_integrated_cpu_preparation.ipynb`, combining assembly setup, llama.cpp CPU baseline setup and CLI audit for a fresh Kaggle CPU session.
+- [x] Verified Kaggle MCP bridge connectivity and created private Kaggle notebook `rajneeshaikumar/asm-llm-benchmark-p1-controlled-cpu` (kernel ID `150048716`, version 4; CPU-only, Internet enabled, GPU/TPU disabled).
+- [x] Submitted a Kaggle Save-and-Run-All request for the integrated notebook.
+- [ ] Verify completion and collect the CLI audit JSON/logs. Kaggle reports `RUNNING`, but returned no output logs or artifacts; execution success is not claimed.
 - [x] Validated the new notebook's JSON structure and Python code-cell syntax.
 - [x] Pushed project changes to the public `main` branch.
 
@@ -196,4 +200,4 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 ## 8. Recommended next action
 
-**Current next action: run `notebooks/04_controlled_cpu_cli_audit.ipynb` on the same Kaggle CPU workspace used for notebooks 01 and 03.** Review its `results/controlled_cpu_cli_audit.json` output before implementing the matched 1/2/4-thread benchmark. Do not assume fixed-token generation or EOS suppression until the pinned binary help confirms the options.
+**Current next action: verify the Kaggle execution of `notebooks/05_p1_integrated_cpu_preparation.ipynb`.** The notebook has been submitted to the private Kaggle kernel, but its session output has not yet been returned. Once execution is confirmed, inspect `results/controlled_cpu_cli_audit.json`, then implement the matched 1/2/4-thread inference comparison. Do not assume fixed-token generation or EOS suppression until the pinned binary help confirms the options.

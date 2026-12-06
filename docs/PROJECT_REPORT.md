@@ -1,6 +1,6 @@
 # Project Report: Pure Assembly LLM Inference Benchmark
 
-> **Status update (2026-12-02):** The Phase 1 assembly build-and-smoke-inference reproduction is complete, and the llama.cpp CPU baseline has since been completed and committed at [results/llama_cpp_cpu_baseline.json](../results/llama_cpp_cpu_baseline.json). A controlled assembly-vs-llama.cpp comparison is still pending. The Phase 2 bare-metal OS has not yet been built or booted. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the current authoritative done/to-do checklist.
+> **Status update (2026-12-06):** The Phase 1 assembly build-and-smoke-inference reproduction and llama.cpp CPU baseline remain complete. An integrated Kaggle CPU preparation/CLI-audit notebook has been added and submitted via Kaggle MCP; the Kaggle session currently reports `RUNNING`, but no run logs or output artifacts have been returned, so the audit is not marked complete. No controlled assembly-vs-llama.cpp result is available yet. The Phase 2 bare-metal OS has not yet been built or booted. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the authoritative checklist.
 
 ## 1. Executive overview
 
