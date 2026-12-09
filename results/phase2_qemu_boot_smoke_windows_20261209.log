@@ -1,0 +1,14 @@
+QEMU Version: 11.1.4
+QEMU accelerator list: tcg, whpx
+
+WHPX probe (128 MiB, q35):
+qemu-system-x86_64.exe: -accel whpx: WHPX: No accelerator found, hr=00000000
+qemu-system-x86_64.exe: -accel whpx: failed to initialize whpx: No space left on device
+
+TCG boot-chain smoke (128 MiB, q35, one vCPU, -cpu max, no initrd):
+QEMU warning: multiboot knows VBE. we don't
+COM1 serial:
+[FATAL] Missing .asmbin Multiboot module (pass -initrd model.asmbin)
+
+Interpretation: QEMU TCG loaded the Multiboot image and the 64-bit kernel reached kernel_main, passed the early CPU feature gate and Multiboot magic check, then stopped at the expected missing-model-module guard. No model was loaded and no inference was performed.
+Full model boot not attempted: the host reported only 1.47 GiB free physical RAM; the upstream run profile documents a 2 GiB guest.

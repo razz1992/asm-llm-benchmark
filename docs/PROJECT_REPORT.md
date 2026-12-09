@@ -1,12 +1,12 @@
 # Project Report: Pure Assembly LLM Inference Benchmark
 
-> **Status update (2026-12-06):** Kaggle notebook 08 Version 3 completed successfully (Kaggle reported 1,396.3 seconds). The controlled run contains 15 measured runs per engine across 1, 2 and 4 threads, with three warm-ups per engine. Both engines processed a 90-token prompt. Median prefill was higher for llama.cpp; median decode was higher for the assembly engine on this runtime. These are directional observations, not an unconditional winner: prefill algorithms differ, model exports are not guaranteed bit-identical, llama.cpp token IDs were not emitted, generation counts differed (128 vs 127), and the 2-thread llama.cpp sample set contains a substantial outlier. Raw JSON and evidence are stored under `results/controlled_cpu_*_kaggle_v3_20261206.json`. Resource profiling and Phase 2 bare-metal work remain outstanding. See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the authoritative checklist.
+> **Status update (2026-12-09):** Kaggle notebook 08 Version 3 completed successfully and its controlled CPU dataset is recorded in `results/`. Phase 2 now has a successful pinned kernel build, `os-check`, and independent Multiboot-header validation. A 128 MiB QEMU TCG boot-chain smoke reached the expected missing-initrd guard. Full `.asmbin` model boot, inference and parity checks remain pending: WHPX initialization fails on this Windows host, and current free RAM is below the upstream 2 GiB guest requirement. Detailed build and boot evidence is in [PHASE2_BAREMETAL_BUILD.md](PHASE2_BAREMETAL_BUILD.md).
 
 ## 1. Executive overview
 
 This project reproduces the Phase 1 Linux inference engine from [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) using Kaggle as the execution environment. The target model is Qwen3-0.6B. The work includes runtime inspection, assembly compilation, included kernel tests, model export, inference smoke tests and reference diagnostics.
 
-The Phase 1 assembly executable was built and run successfully, and the included math/SIMD unit tests passed. Strict numerical parity has not been demonstrated. The separate llama.cpp CPU baseline is complete, and notebook 08 now adds an initial controlled assembly-versus-llama.cpp CLI dataset with repeated 1/2/4-thread measurements. The median results show higher llama.cpp prefill throughput and higher assembly decode throughput on the recorded CPU, subject to the methodology and correctness caveats in Section 7. Peak RSS/CPU utilization/CPU time have not yet been measured. The GPU runtime has been inventoried but not benchmarked, and the Phase 2 bare-metal OS has not been built or booted.
+The Phase 1 assembly executable was built and run successfully, and the included math/SIMD unit tests passed. Strict numerical parity has not been demonstrated. The separate llama.cpp CPU baseline and an initial controlled assembly-versus-llama.cpp CLI dataset are complete. Phase 2 has progressed through a pinned kernel build, static checks and a QEMU TCG boot-chain smoke, but the model initrd has not been loaded and no inference has run. Peak RSS/CPU utilization/CPU time have not yet been measured. The GPU runtime has been inventoried but not benchmarked.
 
 This report deliberately separates observed results from assumptions and future work.
 
@@ -356,13 +356,75 @@ Raw artifacts:
 - [Smoke-test evidence](../results/controlled_cpu_smoke_evidence_kaggle_v3_20261206.json)
 - [Pinned CLI audit](../results/controlled_cpu_cli_audit_kaggle_v3_20261206.json)
 
-## 8. GPU track status
+## 8. Phase 2 bare-metal kernel build and boot-chain smoke (2026-12-09)
+
+This is the first local Phase 2 build attempt in the project. It uses the same pinned upstream revision as Phase 1, but in a separate sibling checkout so the main benchmark repository and the upstream source remain unchanged.
+
+### 8.1 Pinned source and build environment
+
+- Upstream: `https://github.com/alesha-pro/llm.asm`.
+- Commit: `31ec3af03ce17c3179488357e24adcf0b3db738e`.
+- Phase 2 source directory: `02-baremetal-os/`.
+- Host: Windows 10 Home Single Language, build 26300; AMD Ryzen 3 3250U (2 physical cores / 4 logical processors); firmware virtualization and SLAT reported enabled.
+- Toolchain: MSYS2, NASM 3.02, GNU Make 4.4.1, LLVM LLD/Objcopy 23.1.7, QEMU 11.1.4.
+- The default MSYS2 `ld` is a Windows PE linker and does not support the required ELF x86-64 emulation. The build therefore overrides only the linker and objcopy tools with LLVM; no upstream source changes were made.
+
+### 8.2 Build result
+
+Commands run from the pinned upstream checkout:
+
+```bash
+make BUILD=build-phase2 \
+  OS_LD=/mingw64/bin/ld.lld.exe \
+  OBJCOPY=/mingw64/bin/llvm-objcopy.exe \
+  os FAST_Q8=1
+
+make BUILD=build-phase2 \
+  OS_LD=/mingw64/bin/ld.lld.exe \
+  OBJCOPY=/mingw64/bin/llvm-objcopy.exe \
+  os-check FAST_Q8=1
+```
+
+Both completed successfully. The resulting `build-phase2/asm-llm-os.elf` is 33,044 bytes, SHA-256 `09DADB115EED41983E59EC030F7E78F22AE73D5369DC66F5CF079C8354C3A5BA`. It is an ELF32 i386 Multiboot 1 wrapper containing the ELF64 x86-64 kernel, with entry point `0x00100030`. `os-check` reports static linkage and no dynamic section.
+
+The Multiboot header was independently validated at offset 4096 (within the first 8 KiB): magic `0x1BADB002`, flags `0x00000007`, checksum `0xE4524FF7`, and the 32-bit sum is zero.
+
+### 8.3 QEMU checks and boot-chain smoke
+
+QEMU 11.1.4 lists `tcg` and `whpx` backends. WHPX attempts with both `-cpu host` and `-cpu max` failed at accelerator initialization with `WHPX: No accelerator found` / `failed to initialize whpx: No space left on device`. The Windows optional-feature state could not be queried because DISM returned error 740 (administrator elevation required); the cause is therefore not conclusively identified. See [QEMU WHPX documentation](https://www.qemu.org/docs/master/system/whpx.html).
+
+A no-model boot was then run using QEMU TCG, one vCPU and 128 MiB guest RAM. The QEMU serial file contained:
+
+```text
+[FATAL] Missing .asmbin Multiboot module (pass -initrd model.asmbin)
+```
+
+QEMU also printed `multiboot knows VBE. we don't`, but it proceeded to load the image. The kernel reached its own expected missing-module guard. This supports that the Multiboot image loaded, the 32-bit bootstrap transitioned into the 64-bit kernel entry, and early CPU-feature and Multiboot magic checks completed. It does not show successful model binding, memory-arena allocation, SMP initialization or inference.
+
+### 8.4 Why the full model boot was not run
+
+The upstream Phase 2 README's normal QEMU command requests a 2 GiB guest and loads the approximately 613.66 MiB `.asmbin v2` initrd. The OS also reserves roughly 449 MiB for KV-cache and scratch memory. The Windows host had approximately 1.47 GiB of free physical RAM during the feasibility check. A full guest was therefore not launched. WHPX currently fails initialization; TCG is available but is substantially slower and still needs enough host memory.
+
+### 8.5 Remaining Phase 2 validation
+
+- Stage `models/qwen3-0.6b-q8_0.asmbin` in the pinned Phase 2 checkout.
+- Run the full model boot on a sufficiently provisioned host, preferably with at least 3 GiB free host RAM before launching the 2 GiB guest.
+- Verify the model banner, CPU ISA line and SMP-online count.
+- Execute a short batch prompt and retain serial output, generated tokens and prefill/decode rates.
+- Run `scripts/verify_os.py` against the Phase 1 reference and inspect exact token/byte parity.
+- Capture boot-ready time, model-load time, guest/host memory, QEMU RSS/CPU and inference throughput.
+
+Raw artifacts: [build log](../results/phase2_baremetal_build_windows_20261209.log), [structured build evidence](../results/phase2_baremetal_build_windows_20261209.json), [TCG serial output](../results/phase2_kernel_boot_tcg_smoke_20261209.serial.log), and [QEMU boot transcript](../results/phase2_qemu_boot_smoke_windows_20261209.log).
+
+**Phase 2 conclusion:** kernel build and boot-chain smoke are complete; full model loading, bare-metal inference and performance measurements remain pending. Do not present upstream Phase 2 benchmark or parity figures as measurements from this run.
+
+## 9. GPU track status
 
 The GPU-enabled Kaggle runtime exposed two Tesla T4 GPUs and CUDA 13.0. The CPU in that runtime did not expose F16C. The optimized assembly build used on the CPU-only runtime was therefore not assumed compatible with the GPU-enabled runtime.
 
 The GPU notebook currently performs environment inventory only. A llama.cpp CUDA build, model load, and GPU throughput measurement have not yet been run. No GPU performance conclusion is available.
 
-## 9. Conclusions
+## 10. Conclusions
 
 ### Confirmed
 
@@ -375,6 +437,7 @@ The GPU notebook currently performs environment inventory only. A llama.cpp CUDA
 7. The observed median results show higher llama.cpp prefill throughput and higher assembly decode throughput on this CPU runtime, subject to the explicit Section 7 caveats.
 8. The earlier reference diagnostic reports high cosine similarity, but also non-identical logits and greedy token sequences.
 9. The separate llama.cpp CPU-only baseline completed at 1, 2 and 4 threads; raw data remains committed separately.
+10. The pinned Phase 2 kernel builds and passes `os-check`; its Multiboot header validates, and a QEMU TCG no-initrd smoke reaches the expected missing-module guard.
 
 ### Not established
 
@@ -382,23 +445,24 @@ The GPU notebook currently performs environment inventory only. A llama.cpp CUDA
 2. A general performance winner across runtimes, processors, models or prompt shapes.
 3. Memory/resource efficiency superiority; peak RSS and CPU utilization/time were not measured.
 4. GPU acceleration performance.
-5. Bare-metal OS performance or boot behavior.
+5. Full Phase 2 model boot, inference, parity or performance; only the kernel build and no-initrd boot-chain smoke have been observed.
 
-The current defensible conclusion is that the Phase 1 reproduction and an initial controlled CPU CLI comparison are complete. The observed throughput directions are specific to this Kaggle runtime and are subject to workload, token-count, quantization and run-variance caveats. Resource profiling, numerical-parity analysis and Phase 2 remain open.
+The current defensible conclusion is that Phase 1 reproduction, the initial controlled CPU CLI comparison, and the Phase 2 kernel build/boot-chain smoke are complete. The Phase 2 model initrd has not been loaded, so bare-metal inference and its parity/performance remain open. Resource profiling and numerical-parity analysis also remain open.
 
-## 10. Next steps
+## 11. Next steps
 
-1. Measure peak RSS, system memory, process CPU utilization and CPU time for both engines on the same runtime; keep executable/model size separate from runtime memory.
-2. Repeat the 2-thread llama.cpp condition to investigate the low outlier and improve confidence in thread-scaling behavior.
-3. Inspect full top-10 token IDs/logits and rank positions; define numerical acceptance criteria and investigate the existing parity differences.
-4. Inspect, build and validate the Phase 2 bare-metal OS; verify virtualization feasibility, boot it, and attempt model inference.
-5. Measure Phase 2 boot time, guest/host memory, model load and inference performance if boot/inference are supported.
-6. Optionally build llama.cpp with CUDA in the separate GPU runtime and capture GPU throughput/utilization/memory.
-7. Update conclusions only when resource, correctness and Phase 2 evidence is available.
+1. Stage the Qwen3-0.6B Q8_0 `.asmbin v2` initrd in the pinned Phase 2 checkout and boot the full guest on a host with at least 2 GiB guest RAM plus safe host headroom.
+2. Verify the Phase 2 model banner, CPU ISA line and SMP-online count; execute a short batch prompt and run `scripts/verify_os.py` against Phase 1.
+3. Capture Phase 2 boot-ready/model-load time, guest/host memory, QEMU RSS/CPU and inference throughput; keep upstream claims separate from measured values.
+4. Measure peak RSS, system memory, process CPU utilization and CPU time for the Phase 1 engines; keep executable/model size separate from runtime memory.
+5. Repeat the 2-thread llama.cpp condition to investigate the low outlier and improve confidence in thread-scaling behavior.
+6. Inspect full top-10 token IDs/logits and rank positions; define numerical acceptance criteria and investigate the existing parity differences.
+7. Optionally build llama.cpp with CUDA in the separate GPU runtime and capture GPU throughput/utilization/memory.
+8. Update conclusions only when resource, correctness and Phase 2 evidence is available.
 
 For the full work breakdown and status, see [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
-## 11. Reproducibility and artifact policy
+## 12. Reproducibility and artifact policy
 
 - The notebooks pin the upstream repository commit used for this reproduction.
 - Model weights and generated binaries are downloaded/generated at runtime and excluded from Git.

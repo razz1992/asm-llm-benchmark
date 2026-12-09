@@ -1,0 +1,68 @@
+mkdir -p build-phase2
+rm -f build-phase2/.cfg_* build-phase2/.fast_q8_* && touch build-phase2/.cfg_q8_1_avx1_0_sse2_0
+mkdir -p build-phase2/os
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ 02-baremetal-os/boot.asm -o build-phase2/os/boot.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ 02-baremetal-os/drivers.asm -o build-phase2/os/drivers.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ 02-baremetal-os/fbcon.asm -o build-phase2/os/fbcon.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ 02-baremetal-os/runtime.asm -o build-phase2/os/runtime.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ 02-baremetal-os/smp.asm -o build-phase2/os/smp.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ 02-baremetal-os/kernel.asm -o build-phase2/os/kernel.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ shared/math.asm -o build-phase2/os/math.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ shared/matmul.asm -o build-phase2/os/matmul.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ shared/tokenizer.asm -o build-phase2/os/tokenizer.o
+nasm -f elf64 -DBARE_METAL -DFAST_Q8=1 -DAVX1=0 -DSSE2=0 -Ishared/ -I02-baremetal-os/ shared/transformer.asm -o build-phase2/os/transformer.o
+ld -m elf_x86_64 -T 02-baremetal-os/linker.ld --gc-sections -s -z max-page-size=0x1000 -z noexecstack build-phase2/os/boot.o build-phase2/os/drivers.o build-phase2/os/fbcon.o build-phase2/os/runtime.o build-phase2/os/smp.o build-phase2/os/kernel.o build-phase2/os/math.o build-phase2/os/matmul.o build-phase2/os/tokenizer.o build-phase2/os/transformer.o -o build-phase2/os/asm-llm-os.elf64
+ld: unrecognised emulation mode: elf_x86_64
+Supported emulations: i386pep i386pe
+make: *** [Makefile:176: build-phase2/os/asm-llm-os.elf64] Error 1
+/mingw64/bin/ld.lld.exe -m elf_x86_64 -T 02-baremetal-os/linker.ld --gc-sections -s -z max-page-size=0x1000 -z noexecstack build-phase2/os/boot.o build-phase2/os/drivers.o build-phase2/os/fbcon.o build-phase2/os/runtime.o build-phase2/os/smp.o build-phase2/os/kernel.o build-phase2/os/math.o build-phase2/os/matmul.o build-phase2/os/tokenizer.o build-phase2/os/transformer.o -o build-phase2/os/asm-llm-os.elf64
+/mingw64/bin/llvm-objcopy.exe -O elf32-i386 build-phase2/os/asm-llm-os.elf64 build-phase2/asm-llm-os.elf
+ls -la build-phase2/asm-llm-os.elf
+-rw-r--r-- 1 razz_ razz_ 33044 Dec  9 14:35 build-phase2/asm-llm-os.elf
+file build-phase2/asm-llm-os.elf
+build-phase2/asm-llm-os.elf: ELF 32-bit LSB executable, Intel i386, version 1 (SYSV), statically linked, stripped
+readelf -S build-phase2/asm-llm-os.elf
+There are 6 section headers, starting at offset 0x8024:
+
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        00100000 001000 004f3f 00  AX  0   0 16
+  [ 2] .rodata           PROGBITS        00104f40 005f40 001328 00   A  0   0 32
+  [ 3] .data             PROGBITS        00107000 008000 000000 00   A  0   0  1
+  [ 4] .bss              NOBITS          00107000 008000 21f000 00  WA  0   0 4096
+  [ 5] .shstrtab         STRTAB          00000000 008000 000024 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)
+readelf -l build-phase2/asm-llm-os.elf
+
+Elf file type is EXEC (Executable file)
+Entry point 0x100030
+There are 2 program headers, starting at offset 56
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x001000 0x00100000 0x00100000 0x06268 0x06268 R E 0x1000
+  LOAD           0x008000 0x00107000 0x00107000 0x00000 0x21f000 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .rodata
+   01     .data .bss
+readelf -d build-phase2/asm-llm-os.elf || true
+
+There is no dynamic section in this file.
+wc -l 02-baremetal-os/*.asm 02-baremetal-os/*.inc 02-baremetal-os/linker.ld
+   449 02-baremetal-os/boot.asm
+  1113 02-baremetal-os/drivers.asm
+   322 02-baremetal-os/fbcon.asm
+  1646 02-baremetal-os/kernel.asm
+   558 02-baremetal-os/runtime.asm
+   914 02-baremetal-os/smp.asm
+   101 02-baremetal-os/font8x8.inc
+   114 02-baremetal-os/os_constants.inc
+    57 02-baremetal-os/linker.ld
+  5274 total

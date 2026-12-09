@@ -1,0 +1,113 @@
+{
+  "run_date": "2026-12-09",
+  "phase": "Phase 2 bare-metal OS build",
+  "upstream_repository": "https://github.com/alesha-pro/llm.asm",
+  "upstream_commit": "31ec3af03ce17c3179488357e24adcf0b3db738e",
+  "source_checkout": "E:\\RazzFnFData\\PostNGRWork\\YQT1\\AgenticLearning\\MLOps\\Benchmarking\\1\\llm.asm-phase2",
+  "source_modified": false,
+  "host": {
+    "os_product_name": "Windows 10 Home Single Language",
+    "os_version": "2009",
+    "os_build": 26300,
+    "cpu": "AMD Ryzen 3 3250U",
+    "physical_cores": 2,
+    "logical_processors": 4,
+    "firmware_virtualization_enabled": true,
+    "slat_available": true,
+    "total_visible_memory_kib": 14621516,
+    "free_physical_memory_kib": 1539052,
+    "free_physical_memory_gib": 1.47
+  },
+  "toolchain": {
+    "msys2_root": "E:\\Tools\\msys64",
+    "nasm": "3.02",
+    "gnu_make": "4.4.1",
+    "lld": "23.1.7",
+    "llvm_objcopy": "23.1.7",
+    "qemu": "11.1.4"
+  },
+  "build": {
+    "command": "make BUILD=build-phase2 OS_LD=/mingw64/bin/ld.lld.exe OBJCOPY=/mingw64/bin/llvm-objcopy.exe os FAST_Q8=1",
+    "validation_command": "make BUILD=build-phase2 OS_LD=/mingw64/bin/ld.lld.exe OBJCOPY=/mingw64/bin/llvm-objcopy.exe os-check FAST_Q8=1",
+    "status": "success",
+    "os_check_status": "success",
+    "kernel_path": "build-phase2/asm-llm-os.elf",
+    "kernel_bytes": 33044,
+    "kernel_sha256": "09DADB115EED41983E59EC030F7E78F22AE73D5369DC66F5CF079C8354C3A5BA",
+    "outer_elf_format": "ELF32 i386 Multiboot 1 wrapper",
+    "inner_kernel": "ELF64 x86-64",
+    "entry_point": "0x00100030",
+    "statically_linked": true,
+    "dynamic_section_present": false,
+    "multiboot_header": {
+      "offset_bytes": 4096,
+      "flags": "0x00000007",
+      "checksum": "0xE4524FF7",
+      "checksum_sum_mod_2_32": "0x00000000",
+      "checksum_valid": true
+    },
+    "build_log": "results/phase2_baremetal_build_windows_20261209.log"
+  },
+  "qemu": {
+    "available": true,
+    "version": "11.1.4",
+    "accelerators_listed": [
+      "tcg",
+      "whpx"
+    ],
+    "whpx_probe": {
+      "attempted": true,
+      "machine": "q35",
+      "guest_ram_mib": 128,
+      "result": "failed_to_initialize",
+      "stderr": [
+        "WHPX: No accelerator found, hr=00000000",
+        "failed to initialize whpx: No space left on device"
+      ],
+      "root_cause": "not determined; Windows Hypervisor Platform feature state could not be queried because DISM returned error 740 requiring elevation",
+      "attempts": [
+        {
+          "cpu": "host",
+          "result": "failed_to_initialize",
+          "stderr": [
+            "WHPX: No accelerator found, hr=00000000",
+            "failed to initialize whpx: No space left on device"
+          ]
+        },
+        {
+          "cpu": "max",
+          "result": "failed_to_initialize",
+          "stderr": [
+            "WHPX: No accelerator found, hr=00000000",
+            "failed to initialize whpx: No space left on device"
+          ]
+        }
+      ]
+    },
+    "tcg_kernel_boot_smoke": {
+      "attempted": true,
+      "accelerator": "tcg,thread=multi",
+      "cpu": "max",
+      "machine": "q35",
+      "guest_ram_mib": 128,
+      "smp": 1,
+      "initrd_supplied": false,
+      "qemu_warning": "multiboot knows VBE. we don't",
+      "serial_output": "[FATAL] Missing .asmbin Multiboot module (pass -initrd model.asmbin)",
+      "serial_log": "results/phase2_kernel_boot_tcg_smoke_20261209.serial.log",
+      "result": "kernel_entered_expected_missing_module_guard",
+      "full_model_boot": false,
+      "inference": false
+    }
+  },
+  "status": {
+    "kernel_build": "completed",
+    "multiboot_header_validation": "passed",
+    "qemu_tcg_kernel_entry_smoke": "passed_to_expected_no_initrd_guard",
+    "full_2g_model_boot": "not_run",
+    "model_inference": "not_run",
+    "reason_full_boot_not_run": "Upstream documents a 2 GiB guest, a 613.66 MiB model module and approximately 449 MiB KV-cache/scratch arena. Host free RAM at the time was about 1.47 GiB. A 2 GiB guest launch was not safe.",
+    "next_step": "Free at least 3 GiB host RAM (preferably more), obtain the model initrd, resolve or bypass WHPX limitation, then run the full QEMU model boot and parity checks.",
+    "whpx_note": "DISM optional-feature query returned error 740; WHPX feature state and root cause remain unknown."
+  }
+}

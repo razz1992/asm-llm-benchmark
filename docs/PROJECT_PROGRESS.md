@@ -1,6 +1,6 @@
 # Project Progress Tracker
 
-**Last updated:** 2026-12-06  
+**Last updated:** 2026-12-09
 **Repository:** https://github.com/razz1992/asm-llm-benchmark  
 **Upstream project:** https://github.com/alesha-pro/llm.asm  
 **Tracked upstream revision for the Phase 1 reproduction:** `31ec3af03ce17c3179488357e24adcf0b3db738e`
@@ -27,8 +27,8 @@ Reproduce the small assembly-based LLM system from `alesha-pro/llm.asm`, includi
 | llama.cpp CPU baseline | **Completed** | CPU-only benchmark at 1, 2 and 4 threads; raw JSON committed |
 | Controlled assembly vs llama.cpp comparison | **Completed (initial dataset)** | Notebook 08 Version 3 completed; 15 measured runs per engine across 1/2/4 threads. Prompt token counts matched; raw results and caveats are recorded |
 | Memory/resource comparison | **Pending** | No matched peak-RAM/CPU/resource dataset yet |
-| Phase 2 bare-metal OS reproduction | **Not started** | No Phase 2 build, boot or bare-metal inference result yet |
-| Bare-metal vs conventional runtime comparison | **Pending** | Depends on successful Phase 2 boot and inference |
+| Phase 2 bare-metal OS reproduction | **Partially complete** | Pinned kernel build and `os-check` pass; Multiboot header validated; QEMU TCG boot-chain smoke reaches the expected missing-initrd guard. Full model boot/inference pending |
+| Bare-metal vs conventional runtime comparison | **Pending** | Requires full Phase 2 model boot/inference and matched measurements |
 | llama.cpp CUDA/GPU experiment | **Optional / pending** | GPU runtime inventory only; no CUDA benchmark |
 | Final consolidated report | **Partially updated** | Initial controlled CPU results and caveats documented; resource profiling, numerical-parity investigation and Phase 2 evidence remain outstanding |
 
@@ -165,6 +165,17 @@ This is a separate run from the earlier baseline, which used llama.cpp commit `8
 - [x] Submitted notebook 07 as private Kaggle kernel `rajneeshaikumar/p1-cpu-cli-audit-pinned-revisions` (kernel ID `150061459`, CPU-only, Internet enabled).
 - [x] Verified notebook 07 completed and downloaded its CLI audit JSON. (This replaces the earlier running-status note.)
 
+### 3.8 Phase 2 bare-metal kernel build and QEMU boot-chain smoke (2026-12-09)
+
+- [x] Checked out the pinned upstream Phase 2 source at `31ec3af03ce17c3179488357e24adcf0b3db738e` in a separate sibling directory; no upstream source files were modified.
+- [x] Set up MSYS2 toolchain on the local Windows host: NASM 3.02, GNU Make 4.4.1, LLVM LLD/Objcopy 23.1.7, and QEMU 11.1.4.
+- [x] Built `02-baremetal-os` with `FAST_Q8=1` using LLVM LLD/Objcopy overrides and passed `os-check`.
+- [x] Independently validated the ELF32 Multiboot 1 wrapper, ELF64 kernel payload, entry point, dynamic-section absence, Multiboot header position and checksum.
+- [x] Ran a 128 MiB / one-vCPU QEMU TCG boot-chain smoke without an initrd. The serial output reached the expected missing-`.asmbin` module guard; this is not a model boot or inference result.
+- [x] Recorded raw build/QEMU evidence and host constraints in `results/phase2_*` and [PHASE2_BAREMETAL_BUILD.md](PHASE2_BAREMETAL_BUILD.md).
+- [ ] Complete WHPX setup/diagnosis or move to a host with working KVM/WHPX and sufficient free RAM.
+- [ ] Stage the Qwen3-0.6B Q8_0 `.asmbin v2` initrd, boot the full 2 GiB guest, verify SMP/model banner, run inference and parity tests.
+
 ## 4. Work remaining — required to meet the original objective
 
 ### 4.1 Phase 1 controlled CPU comparison
@@ -196,15 +207,19 @@ This is a separate run from the earlier baseline, which used llama.cpp commit `8
 
 ### 4.3 Phase 2 bare-metal OS reproduction
 
-- [ ] Inspect the pinned upstream Phase 2 source, build instructions, boot protocol and model/runtime requirements.
-- [ ] Determine whether Kaggle supports the required QEMU/KVM or other virtualization mode; record capability checks and restrictions.
-- [ ] Build the bare-metal OS using the documented targeted build.
-- [ ] Run the upstream OS validation/check target.
-- [ ] Boot the OS in the supported emulator/hardware environment and capture serial/console output.
-- [ ] Confirm the OS reaches its expected runtime state without relying on a Linux/Windows guest OS.
-- [ ] Load the model and execute an inference prompt if supported by the pinned revision.
-- [ ] Record kernel/OS image size, boot-to-ready time, model load time, RAM allocation, peak host/emulator memory and inference throughput.
-- [ ] If Kaggle virtualization is blocked, document the exact limitation and identify a reproducible alternative environment; do not mark bare-metal reproduction complete.
+- [x] Inspect the pinned upstream Phase 2 source, build instructions, Multiboot boot protocol and model/runtime requirements.
+- [x] Inventory the local Windows host, CPU virtualization flags, available RAM and QEMU acceleration options. WHPX is listed by QEMU but currently fails initialization; Windows optional-feature state could not be queried without elevation.
+- [x] Build the pinned Phase 2 kernel in a separate sibling checkout using NASM and LLVM LLD/Objcopy, without modifying upstream sources.
+- [x] Run the Phase 2 `os-check` target.
+- [x] Independently validate the Multiboot 1 header location, flags and checksum in the emitted ELF.
+- [x] Run a 128 MiB QEMU TCG boot-chain smoke with no initrd; serial output reaches the kernel's expected `[FATAL] Missing .asmbin Multiboot module` guard.
+- [x] Record the kernel artifact size/hash, build log, QEMU output and host memory/accelerator findings.
+- [ ] Obtain the Qwen3-0.6B `.asmbin v2` initrd in the Phase 2 checkout.
+- [ ] Run the full 2 GiB model boot when sufficient host RAM is available; capture the boot banner, CPU feature line and SMP-online count.
+- [ ] Execute a batch inference prompt and retain serial output, generated tokens and prefill/decode statistics.
+- [ ] Run `scripts/verify_os.py` against the Phase 1 reference and check exact token/byte parity.
+- [ ] Record full boot-ready/model-load time, guest/host RAM, QEMU RSS/CPU and inference throughput; do not equate the kernel file size with total system memory.
+- [ ] Resolve WHPX or use a sufficiently provisioned Linux/KVM or Windows/TCG host for the full boot. The current host had only about 1.47 GiB free, less than the documented 2 GiB guest requirement; no full model boot was attempted.
 
 ### 4.4 Phase 2 vs Phase 1 vs llama.cpp
 
@@ -242,6 +257,7 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 - [x] Add raw comparison, smoke and CLI audit JSON files with environment metadata.
 - [x] Add median/range tables and explicit methodology/correctness limitations.
 - [x] State which claims were reproduced, which were not, and how the results differ from upstream claims.
+- [x] Add the Phase 2 kernel build, Multiboot validation and QEMU TCG boot-chain smoke report with raw evidence and explicit full-boot limitations.
 
 ## 7. Benchmark interpretation rules
 
@@ -255,4 +271,4 @@ This is a separate experiment and must not be mixed with the CPU/bare-metal comp
 
 ## 8. Recommended next action
 
-**Current next action: measure runtime resource use for both engines.** Capture peak RSS, CPU utilization and CPU time alongside the already-recorded executable/model sizes, using the same CPU runtime, prompt and thread matrix. Also repeat the 2-thread llama.cpp condition because one of its five prefill samples is a pronounced low outlier (24.32 tok/s versus 60.59–72.47 tok/s for the other four). Keep the numerical-parity investigation and Phase 2 bare-metal work as separate workstreams.
+**Current next action: complete the Phase 2 model boot.** Stage the `.asmbin v2` initrd in the pinned Phase 2 checkout and use a host with at least 2 GiB guest RAM plus safe host headroom, then validate the model banner, SMP and first inference output. On this Windows host, WHPX currently fails initialization and only about 1.47 GiB RAM was free, so the full model guest was not started. Separately, keep the runtime-resource profiling, the 2-thread llama.cpp outlier repeat and numerical-parity investigation on the backlog.

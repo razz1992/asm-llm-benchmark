@@ -4,7 +4,7 @@
 
 Reproduce the assembly LLM inference project at [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm), including its Linux-hosted Phase 1 inference engine and Phase 2 bare-metal OS, then compare inference speed, memory consumption and resource efficiency with a conventional runtime such as llama.cpp.
 
-**Status as of 2026-12-06:** Kaggle notebook 08 Version 3 completed successfully (Kaggle reported 1,396.3 seconds). It contains 15 measured runs per engine across 1/2/4 threads, plus three warm-ups per engine. The smoke test confirmed matching 90-token prompt counts. Median prefill throughput was higher for llama.cpp and median decode throughput was higher for assembly on this runtime; this is an initial dataset, not a universal winner claim. The 2-thread llama.cpp samples include a pronounced outlier. Raw comparison, smoke and audit JSON are retained in `results/controlled_cpu_*_kaggle_v3_20261206.json`. Resource profiling, numerical-parity investigation and Phase 2 bare-metal reproduction remain outstanding.
+**Status as of 2026-12-09:** The controlled Kaggle CPU comparison remains documented as an initial dataset. Phase 2 now has a successful pinned kernel build and `os-check`, independent Multiboot-header validation, and a QEMU TCG boot-chain smoke that reached the kernel's expected missing-initrd guard. The `.asmbin v2` model has not yet been loaded and no bare-metal inference has run. WHPX initialization failed on this Windows host; available host RAM was below the documented 2 GiB guest requirement. See [Phase 2 build and boot-chain report](PHASE2_BAREMETAL_BUILD.md). Resource profiling, numerical-parity investigation and full Phase 2 model boot remain outstanding.
 
 See [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for the full work breakdown and checklist.
 
@@ -93,6 +93,23 @@ Raw data:
 - [Smoke evidence](../results/controlled_cpu_smoke_evidence_kaggle_v3_20261206.json)
 - [CLI audit](../results/controlled_cpu_cli_audit_kaggle_v3_20261206.json)
 
+### Phase 2 bare-metal kernel build and boot-chain smoke (2026-12-09)
+
+- Pinned upstream revision: `31ec3af03ce17c3179488357e24adcf0b3db738e`, built in a separate sibling checkout without modifying upstream sources.
+- Toolchain: NASM 3.02, GNU Make 4.4.1, LLVM LLD/Objcopy 23.1.7, QEMU 11.1.4.
+- `make os FAST_Q8=1` and `make os-check` completed using explicit LLVM linker/objcopy overrides.
+- Kernel artifact: 33,044-byte ELF32 Multiboot wrapper containing ELF64 kernel; SHA-256 `09DADB115EED41983E59EC030F7E78F22AE73D5369DC66F5CF079C8354C3A5BA`; no dynamic section; Multiboot header at offset 4096 with valid checksum.
+- QEMU TCG boot-chain smoke: 128 MiB guest, one vCPU, deliberately no model initrd. Serial log reached `[FATAL] Missing .asmbin Multiboot module`, the expected guard after kernel entry. This validates the boot chain only; model binding, SMP and inference were not exercised.
+- QEMU lists WHPX and TCG. WHPX startup failed with `No accelerator found` / `No space left on device`; the Windows optional-feature state could not be inspected because DISM required elevation.
+- Full model boot not attempted: only about 1.47 GiB host RAM was free, while upstream's normal QEMU command requests 2 GiB guest RAM and loads a roughly 614 MiB model; the OS also reserves about 449 MiB for KV-cache/scratch.
+
+Evidence and detailed next steps:
+- [Phase 2 build/boot-chain report](PHASE2_BAREMETAL_BUILD.md)
+- [Build evidence JSON](../results/phase2_baremetal_build_windows_20261209.json)
+- [Build log](../results/phase2_baremetal_build_windows_20261209.log)
+- [TCG boot serial output](../results/phase2_kernel_boot_tcg_smoke_20261209.serial.log)
+- [QEMU boot transcript](../results/phase2_qemu_boot_smoke_windows_20261209.log)
+
 ### GPU inventory
 
 - Inspected a separate Kaggle GPU runtime.
@@ -104,7 +121,7 @@ Raw data:
 
 1. **Resource measurements:** capture peak RSS, system memory, CPU utilization and CPU time; compare these separately from executable/model file sizes.
 2. **Repeatability check:** repeat the 2-thread llama.cpp condition because one of five prefill samples is a pronounced outlier.
-3. **Phase 2 bare-metal OS:** inspect build/boot requirements, verify virtualization feasibility, build, boot, load the model and attempt inference.
+3. **Phase 2 bare-metal OS:** stage the `.asmbin v2` initrd, provide sufficient host RAM and a working QEMU acceleration path, complete the full boot and run inference/parity checks.
 4. **Bare-metal comparison:** compare Phase 1, Phase 2 and llama.cpp only where workloads and metrics are comparable.
 5. **Accuracy follow-up:** inspect full top-k/logit differences and define explicit numerical acceptance criteria.
 6. **Optional GPU extension:** build llama.cpp with CUDA and measure throughput, GPU utilization and GPU memory separately.
@@ -135,6 +152,11 @@ Public repository: [razz1992/asm-llm-benchmark](https://github.com/razz1992/asm-
 - [CLI audit evidence](../results/controlled_cpu_cli_audit_kaggle_20261206.json)
 - [Original llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline.json)
 - [Recovered Version 4 llama.cpp CPU baseline](../results/llama_cpp_cpu_baseline_kaggle_v4_20261206.json)
+- [Phase 2 build and boot-chain report](PHASE2_BAREMETAL_BUILD.md)
+- [Phase 2 build evidence](../results/phase2_baremetal_build_windows_20261209.json)
+- [Phase 2 build log](../results/phase2_baremetal_build_windows_20261209.log)
+- [Phase 2 TCG serial smoke output](../results/phase2_kernel_boot_tcg_smoke_20261209.serial.log)
+- [Phase 2 QEMU boot transcript](../results/phase2_qemu_boot_smoke_windows_20261209.log)
 - [Controlled comparison results](../results/controlled_cpu_comparison_kaggle_v3_20261206.json)
 - [Controlled comparison smoke evidence](../results/controlled_cpu_smoke_evidence_kaggle_v3_20261206.json)
 - [Controlled comparison CLI audit](../results/controlled_cpu_cli_audit_kaggle_v3_20261206.json)

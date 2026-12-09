@@ -147,12 +147,13 @@ The key-value (KV) cache stores attention keys and values from previously proces
 - Reference diagnostic execution.
 - llama.cpp CPU-only baseline at 1, 2 and 4 threads.
 - Initial controlled assembly-versus-llama.cpp CPU CLI comparison on Kaggle Version 3 with 15 measured runs per engine across 1/2/4 threads; results and methodology caveats are documented in `docs/PROJECT_REPORT.md`.
+- Phase 2 bare-metal kernel build at the pinned upstream revision; `os-check` and Multiboot-header validation passed, and a 128 MiB QEMU TCG no-initrd smoke reached the kernel's expected missing-module guard. Details are in `docs/PHASE2_BAREMETAL_BUILD.md`.
 
 ### Pending
 - Full numerical-difference investigation.
 - Runtime resource profiling and repeat of the 2-thread llama.cpp condition due to a low outlier.
 - llama.cpp CUDA/GPU benchmark.
-- Bare-metal OS feasibility and benchmarking.
+- Full Phase 2 `.asmbin` model boot, inference and parity/benchmarking; the current no-initrd boot smoke is not a model-inference result.
 
 ## 12. Interview-ready takeaways
 
