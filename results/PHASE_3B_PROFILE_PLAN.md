@@ -46,12 +46,13 @@ Investigate the Phase 3A observations without changing the Phase 3A evidence:
 
 ## Execution status
 
-The Kaggle notebook and profiling protocol have been prepared. The Kaggle connector returned **“Maximum batch CPU session count of 5 reached”** when a further execution was requested. No Phase 3B measurements or conclusions are claimed yet. Free a Kaggle CPU session, then run the notebook from top to bottom:
+The profiling harness is prepared and committed, but Phase 3B has **not** produced verified measurements. The Kaggle connector returned **“Maximum batch CPU session count of 5 reached”** when a further execution/save was requested. No Phase 3B performance conclusions are published.
 
-- Kaggle notebook: https://www.kaggle.com/code/rajneeshaikumar/p3b-assembly-profile
-- Repository notebook: [09_phase3b_assembly_cpu_profiling.ipynb](../notebooks/09_phase3b_assembly_cpu_profiling.ipynb)
+A Kaggle notebook draft exists at https://www.kaggle.com/code/rajneeshaikumar/p3b-assembly-profile, but the attempt to synchronize the final per-thread/context-switch sampler was blocked by the same session limit. **The repository notebook is the authoritative, corrected source**:
 
-After execution, preserve the raw JSON outputs and update the Phase 3B conclusion only from measured evidence.
+- [09_phase3b_assembly_cpu_profiling.ipynb](../notebooks/09_phase3b_assembly_cpu_profiling.ipynb)
+
+Once a Kaggle CPU session slot is available, import/synchronize this repository notebook into Kaggle and run it from top to bottom. Preserve the raw JSON outputs and update the Phase 3B conclusion only from measured evidence.
 
 ## Interpretation guardrails
 
