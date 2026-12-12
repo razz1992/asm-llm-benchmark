@@ -42,6 +42,12 @@ These three files are the raw evidence set and are intentionally retained separa
 
 The smoke test is a CLI validation artifact, not a substitute for the repeated controlled comparison. Its prompt token count matched at 90, while its short smoke generation produced 16 assembly tokens and 15 llama.cpp tokens; exact token-ID parity is not established.
 
+## Phase 3B profiling — execution pending
+
+A CPU-only profiling harness is prepared in [notebook 09](notebooks/09_phase3b_assembly_cpu_profiling.ipynb). It profiles assembly decode scaling at 1/2/4 threads, sweeps prompt lengths at 1/4 threads, samples per-thread CPU time and process memory/context-switch data, attempts `perf stat` counters, and records source-level hot-path matches. The protocol and current execution status are documented in [PHASE_3B_PROFILE_PLAN.md](results/PHASE_3B_PROFILE_PLAN.md).
+
+**Execution is pending:** Kaggle reported that its maximum batch CPU session count of five had been reached when another run was requested. No Phase 3B measurements or performance conclusions are published yet. Do not infer a bottleneck until the notebook completes and raw evidence is reviewed.
+
 ## Repository layout
 
 ```text
@@ -54,7 +60,8 @@ asm-llm-benchmark/
 │   ├── 05_p1_integrated_cpu_preparation.ipynb
 │   ├── 06_p1_resume_cli_audit_from_kaggle_v4.ipynb
 │   ├── 07_p1_fresh_cpu_cli_audit_pinned_revisions.ipynb
-│   └── 08_p1_controlled_cpu_comparison.ipynb
+│   ├── 08_p1_controlled_cpu_comparison.ipynb
+│   └── 09_phase3b_assembly_cpu_profiling.ipynb
 ├── docs/
 │   ├── PHASE2_BAREMETAL_BUILD.md
 │   ├── PROJECT_PROGRESS.md
@@ -65,6 +72,7 @@ asm-llm-benchmark/
 │   ├── controlled_cpu_cli_audit_kaggle_v3_20261206.json
 │   ├── controlled_cpu_smoke_evidence_kaggle_v3_20261206.json
 │   ├── PHASE_3A_CONCLUSION.md
+│   └── PHASE_3B_PROFILE_PLAN.md
 │   ├── llama_cpp_cpu_baseline.json
 │   ├── llama_cpp_cpu_baseline_kaggle_v4_20261206.json
 │   └── Phase 2 build and QEMU smoke evidence
