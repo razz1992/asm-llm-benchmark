@@ -162,3 +162,45 @@ The key-value (KV) cache stores attention keys and values from previously proces
 3. **Why can cosine similarity be high while generated text differs?** Greedy token selection depends on the exact ranking of the largest logits; small differences near the decision boundary can change the token.
 4. **Why is a passing unit test suite insufficient?** Unit tests cover selected kernels, not every interaction in the full model inference pipeline.
 5. **Why keep CPU and GPU experiments separate?** Different runtime configurations can change both the accelerator and the CPU host/feature exposure, confounding comparisons.
+
+
+## 13. Controlled CPU benchmark findings (Phase 3A)
+
+The Phase 3A comparison used Qwen/Qwen3-0.6B on a Kaggle CPU runtime with an Intel Xeon CPU at 2.20 GHz, four logical CPUs, a four-CPU cgroup quota, and AVX2/FMA/F16C support. Each engine/thread configuration had one warm-up and five measured repetitions. The prompt contained 90 tokens; temperature was zero (greedy); natural EOS stopping was used; thread counts were 1, 2 and 4.
+
+### Decode versus prefill
+
+- **Prefill** processes the input prompt and builds the state used by generation. In this experiment, llama.cpp had higher median prefill throughput at every thread count: 38.78 vs 19.17 tok/s (1 thread), 66.16 vs 33.95 tok/s (2 threads), and 83.21 vs 35.23 tok/s (4 threads).
+- **Decode** generates output tokens autoregressively. Assembly had higher median decode throughput in all tested settings: 13.90 vs 10.12 tok/s (1 thread), 24.91 vs 17.84 tok/s (2 threads), and 26.87 vs 22.76 tok/s (4 threads).
+- Do not combine prefill and decode into one throughput number. They exercise different computational paths and have different bottlenecks.
+- The prefill comparison is not algorithmically equivalent: llama.cpp batches prompt tokens, while this assembly path processes prompt tokens sequentially. The throughput difference cannot be attributed solely to instruction-level efficiency.
+- Decode is more directly comparable, but still needs the generated-token count, EOS behavior, quantization and runtime details alongside the throughput.
+
+### Thread scaling
+
+- Assembly decode throughput increased from 13.90 tok/s at one thread to 24.91 tok/s at two threads (about 1.79x), then to 26.87 tok/s at four threads (about 1.08x over two threads).
+- llama.cpp decode throughput increased from 10.12 to 17.84 tok/s (about 1.76x) and then to 22.76 tok/s at four threads (about 1.28x over two threads).
+- Assembly's measured 1-to-4-thread decode gain was about 1.93x; llama.cpp's was about 2.25x.
+- These measurements show a weaker assembly scaling gain from two to four threads. They do not identify the cause. Memory bandwidth, synchronization, scheduling, work partitioning, cache locality and matrix-vector parallelism are profiling hypotheses, not established findings.
+
+### Quantization and numerical behavior
+
+- Both model exports use the Q8_0 quantization family, but the assembly `.asmbin v2` and llama.cpp GGUF export paths are not guaranteed to produce bit-identical quantized weights.
+- The assembly export uses FP16 scales. The assembly artifact is 643,469,504 bytes; the GGUF artifact is 804,753,248 bytes. File size alone does not establish numerical equivalence or runtime efficiency.
+- Different exporters, dequantization paths, floating-point operation order and kernels can change logits. Under greedy decoding, a small ranking change between close logits can change the selected token and cause subsequent autoregressive contexts to diverge.
+- The controlled runs generated 128 tokens for assembly and 127 for llama.cpp under natural EOS behavior. Exact generated-token sequence parity was not established.
+
+### Measurement limitations and evidence discipline
+
+- The benchmark ran on one Kaggle CPU runtime: Intel Xeon CPU @ 2.20 GHz, four logical CPUs, cgroup quota `400000 100000`, Linux 6.18.55, AVX2/FMA/F16C enabled and AVX-512F disabled. Do not generalize these values to other CPUs or runtime classes.
+- Five measured samples per engine/thread setting support median and spread reporting, but do not eliminate host scheduling or runtime noise.
+- The 2-thread llama.cpp prefill samples ranged from 24.32 to 72.47 tok/s, with a median of 66.16 tok/s. The low sample materially affects the mean and should be investigated in a repeat run.
+- llama.cpp's pinned CLI returned zero usage counters; generated token counts were inferred from throughput multiplied by phase duration. Treat these as derived counts, not native usage counters.
+- The CLI audit verified relevant flags and behavior. The assembly CLI did not advertise an ignore-EOS option, while llama.cpp did; the controlled run used natural EOS behavior rather than forcing equal output lengths.
+- The separate smoke evidence matched the prompt token count at 90, but generated 16 assembly tokens and 15 llama.cpp tokens. It is a CLI smoke check, not the repeated comparison dataset.
+- Preserve the raw comparison, CLI audit and smoke evidence JSON files unchanged. Documentation should interpret them, not overwrite or normalize the source measurements.
+- Kaggle-hosted Linux measurements, QEMU TCG execution and native bare-metal measurements are different experiment classes. Phase 3A does not establish native bare-metal performance.
+
+## 14. Phase 3A takeaway
+
+The measured assembly runtime showed a decode-throughput advantage over this pinned llama.cpp build on this specific Kaggle CPU runtime, while llama.cpp had substantially higher prefill throughput. Assembly's decode scaling flattened between two and four threads. These results justify targeted profiling and a carefully controlled follow-up; they do not establish an overall winner, numerical parity, or bare-metal performance.
